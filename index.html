@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Village</title>
+<meta name="claude:search" content="Petit jeu d'île douillette en vue de dessus, dans l'esprit des jeux de simulation de vie. On se promène sur une île, on secoue les arbres, on pêche, on attrape des insectes, on ramasse des coquillages, on aide trois habitants animaux et on vend ses trouvailles à la boutique. Le jour et la nuit suivent l'heure réelle. Graphismes dessinés en couleurs vives, mer turquoise et sable doré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+<section>
+  <div class="cadre">
+    <canvas id="jeu" width="960" height="600" tabindex="0" aria-label="Happy Village, vue de dessus"></canvas>
+    <div id="bulle" role="dialog" aria-live="polite"><span class="nom"></span><div class="txt"></div><div class="choix"></div><span class="suite"></span></div>
+    <div class="fen" id="boutique" role="dialog" aria-label="Boutique"></div>
+    <div class="hud"><span class="puce" id="h-heure">--:--</span><span class="puce"><b id="h-ecus">0</b> écus</span></div>
+    <div class="fen pop" id="p-intro" role="dialog" aria-label="Bienvenue">
+      <h2>Happy Village</h2>
+      <p>Une petite île douillette à explorer. Habitants et monde inventés.</p>
+      <p>Se déplacer : <kbd>flèches</kbd>, <kbd>ZQSD</kbd> ou <kbd>WASD</kbd> · courir : <kbd>Maj</kbd> · agir : <kbd>Espace</kbd> ou <kbd>E</kbd> (secouer un arbre, pêcher face à l'eau, parler, ramasser, attraper un insecte).</p>
+      <p>Choisis des graines ou un objet dans le sac, puis agis sur l'herbe pour planter ou poser.</p>
+      <p>Raccourcis : <kbd>I</kbd> sac, <kbd>O</kbd> demandes, <kbd>P</kbd> encyclopédie.</p>
+      <button class="jouer" id="b-jouer">Jouer</button>
+    </div>
+    <div class="coin">
+      <button id="b-sac" aria-label="Sac (I)" title="Sac (I)"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 12h18l2 15H5z" fill="#f6d98c"/><path d="M11 12V9a5 5 0 0 1 10 0v3"/><path d="M12 18h8"/></svg><canvas width="48" height="48"></canvas></button>
+      <button id="b-quetes" aria-label="Demandes des habitants (O)" title="Demandes des habitants (O)"><svg viewBox="0 0 32 32" fill="#ff7a59" stroke="#c4503a" stroke-width="2"><path d="M16 27S4 19.5 4 11.5A6 6 0 0 1 16 8.6 6 6 0 0 1 28 11.5C28 19.5 16 27 16 27z"/></svg><span class="pastille" id="pastille-q"></span></button>
+      <button id="b-ency" aria-label="Encyclopédie (P)" title="Encyclopédie (P)"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8"><path d="M14 9c-4-6-11-4-10 1s6 6 10 4z" fill="#8fd0ff"/><path d="M18 9c4-6 11-4 10 1s-6 6-10 4z" fill="#8fd0ff"/><path d="M16 6v12" stroke-width="2.4"/><path d="M5 24c3-4 9-4 13 0-4 4-10 4-13 0z" fill="#f6b26b"/><path d="M18 24l5-3v6z" fill="#f6b26b"/></svg></button>
+    </div>
+    <div class="fen pop" id="p-sac" role="dialog" aria-label="Sac"><button class="ferme">Fermer</button><h2>Sac</h2><div id="sac"></div><div id="nom-objet"></div></div>
+    <div class="fen pop" id="p-quetes" role="dialog" aria-label="Demandes des habitants"><button class="ferme">Fermer</button><h2>Demandes des habitants</h2><div id="quetes"></div></div>
+    <div class="fen pop" id="p-ency" role="dialog" aria-label="Encyclopédie"><button class="ferme">Fermer</button><h2>Encyclopédie <span id="ency-compte"></span></h2><div class="barre"><div id="ency-barre"></div></div><div class="ency" id="ency"></div></div>
+    <div id="croix" class="pad">
+      <span></span><button data-d="h" aria-label="Haut">▲</button><span></span>
+      <button data-d="g" aria-label="Gauche">◀</button><span></span><button data-d="d" aria-label="Droite">▶</button>
+      <span></span><button data-d="b" aria-label="Bas">▼</button><span></span>
+    </div>
+    <div id="boutons" class="pad"><button id="btn-a" aria-label="Action">A</button></div>
+  </div>
+</section>
+
+</main>
+
+<script src="jeu.js"></script>
+</body>
+</html>
