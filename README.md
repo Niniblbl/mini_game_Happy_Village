@@ -60,3 +60,9 @@ python -m http.server
 ```
 
 puis aller sur http://localhost:8000.
+
+## Améliorations futures
+Ajout d'un musé qui répertorie les différentes espèces capturables
+Ajout d'une plus grande variété d'objets
+Ajout d'acctions plus variées (nage, assoiement...)
+Ajout de l'interieur de la tente
