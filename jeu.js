@@ -56,6 +56,12 @@ function poser(x,y,w,h,type,extra){
 HABITANTS.forEach(h=>poser(h.maison[0],h.maison[1],3,2,'maison',{hab:h}));
 poser(TENTE[0],TENTE[1],2,2,'tente');
 poser(BOUTIQUE[0],BOUTIQUE[1],4,2,'boutique');
+// Chemins (tente -> boutique, maisons -> place) : calculés ici pour qu'aucun arbre ni rocher ne les bloque
+const CHEMINS = [[22,22,24,15], [22,15,24,15], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,24,17])];   // longent la tente au lieu de la traverser
+CHEMINS.forEach(([a,b,c,d])=>{
+  for(let x=Math.min(a,c);x<=Math.max(a,c);x++) for(let j=-1;j<=1;j++) reserve.add(id(x,b+j));
+  for(let y=Math.min(b,d);y<=Math.max(b,d);y++) for(let i=-1;i<=1;i++) reserve.add(id(c+i,y));
+});
 const libre = (x,y)=>sol[id(x,y)]===2 && !reserve.has(id(x,y)) && !objet[id(x,y)] && !bati[id(x,y)];
 const arbres=[];
 for(let n=0;n<400 && arbres.length<34;n++){
@@ -124,7 +130,7 @@ function dessinerFond(){
   // chemin de la tente à la boutique et aux maisons
   f.fillStyle='rgba(222,196,130,.75)';
   const chemin=(a,b,c,d)=>{ for(let x=Math.min(a,c);x<=Math.max(a,c);x++) f.fillRect(x*T+8,b*T+8,T-16+8,T-16); for(let y=Math.min(b,d);y<=Math.max(b,d);y++) f.fillRect(c*T+8,y*T+8,T-16,T-16+8); };
-  chemin(23,22,22,15); HABITANTS.forEach(h=>chemin(h.maison[0]+1,h.maison[1]+2,23,17));
+  CHEMINS.forEach(c=>chemin(...c));
   fleursSauvages.forEach(([x,y,c])=>{ f.fillStyle=c; for(let k=0;k<5;k++){const a=k*1.256; f.beginPath(); f.arc(x+Math.cos(a)*3,y+Math.sin(a)*3,2.2,0,7); f.fill();} f.fillStyle='#ffcf33'; f.beginPath(); f.arc(x,y,1.6,0,7); f.fill(); });
 }
 const cotes=[]; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(sol[id(x,y)]===0 && [[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>sol[id(x+i,y+j)]===1)) cotes.push([x,y]);
@@ -197,7 +203,7 @@ function dBatiment(b,nuit){
     g.fillStyle='#e9c890'; g.fillRect(X,Y+34,w,12);
     for(let i=0;i<8;i++){ g.fillStyle=i%2?'#fff':'#ff7a59'; g.fillRect(X+i*w/8,Y,w/8,22); }
     g.fillStyle='#ff7a59'; for(let i=0;i<8;i++){ g.beginPath(); g.arc(X+i*w/8+w/16,Y+22,w/16,0,Math.PI); g.fill(); }
-    dAnimal(X+w/2,Y+34,{esp:'ecureuil',corps:'#d9823b',visage:'#f6d3a6'},2,0);
+    dAnimal(X+w/2,Y+34,{esp:'ecureuil',corps:'#d9823b',visage:'#f6d3a6'},0,0);
     g.fillStyle='#fff8e6'; g.fillRect(X+w/2-34,Y+h+2,68,16); g.fillStyle='#3b2a1a'; g.font='700 12px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Boutique',X+w/2,Y+h+14);
   }
 }
@@ -238,7 +244,10 @@ function dPlante(p){
   g.fillStyle='#5cae45'; g.beginPath(); g.ellipse(x-4,y-4,4,2,-.5,0,7); g.ellipse(x+4,y-5,4,2,.5,0,7); g.fill();
   if(st>=2){ const r=st===3?4:2.5, c=p.c; g.fillStyle=c; for(let k=0;k<5;k++){const a=k*1.256; g.beginPath(); g.arc(x+Math.cos(a)*r,y-4-st*4+Math.sin(a)*r,r*.8,0,7); g.fill();} g.fillStyle='#ffcf33'; g.beginPath(); g.arc(x,y-4-st*4,r*.6,0,7); g.fill(); }
 }
-function dDeco(d){ const x=d.x*T, y=d.y*T; ombre(x+16,y+28,11); icone(g,d.n,x,y-6,32); }
+function dDeco(d){
+  const x=d.x*T+16, y=d.y*T+28, taille={'Banc':58,'Lanterne':50}[d.n]||40;
+  ombre(x,y,taille*.42); icone(g,d.n,x-taille/2,y-taille*.92,taille);
+}
 function dInsecte(b,t){
   const it=ITEMS[b.n], bat=Math.abs(Math.sin(t*14+b.ph));
   if(b.n==='Luciole'){ g.fillStyle='#fff27a'; g.beginPath(); g.arc(b.x,b.y,2.5,0,7); g.fill(); return; }
@@ -383,7 +392,7 @@ function agir(){
   if(sol[k]===0||sol[k]===3){ commencerPeche(fx,fy,sol[k]===0?'mer':'mare'); return; }
   if(sel && sol[k]===2 && !bati[k] && !o){
     if(sel==='Graines'){ S.plantes.push({x:tx,y:ty,t:Date.now(),c:['#ff5a6b','#ffd34d','#ffffff','#ff8fb1','#b9a3ff'][Math.floor(alea()*5)]}); retirer('Graines'); toast('Graine plantée. Reviens dans quelques minutes !'); bip(520); return; }
-    if(ITEMS[sel].c==='deco'){ S.deco.push({x:tx,y:ty,n:sel}); retirer(sel); toast(sel+' posé(e) !'); bip(620); return; }
+    if(ITEMS[sel].c==='deco'){ const n=sel; S.deco.push({x:tx,y:ty,n}); retirer(n); toast(n+' posé(e) !'); bip(620); return; }
   }
 }
 let secousse=0, arbreSecoue=-1;
@@ -493,7 +502,7 @@ function rendu(t){
     const trou=(x,y,r,f=1)=>{ const gr=gl.createRadialGradient(x-cx,y-cy,0,x-cx,y-cy,r); gr.addColorStop(0,`rgba(0,0,0,${f})`); gr.addColorStop(1,'rgba(0,0,0,0)'); gl.fillStyle=gr; gl.beginPath(); gl.arc(x-cx,y-cy,r,0,7); gl.fill(); };
     trou(J.x,J.y-16,110,.75);
     batiments.forEach(b=>{ if(b.type==='maison'){ trou(b.x*T+22,b.y*T+33,60,.8); trou((b.x+b.w)*T-22,b.y*T+33,60,.8); } if(b.type==='boutique') trou((b.x+2)*T,(b.y+1)*T,120,.7); });
-    S.deco.forEach(d=>{ if(d.n==='Lanterne') trou(d.x*T+16,d.y*T+10,140,.95); });
+    S.deco.forEach(d=>{ if(d.n==='Lanterne') trou(d.x*T+16,d.y*T+4,140,.95); });
     insectes.forEach(b=>{ if(b.n==='Luciole') trou(b.x,b.y,26,.9); });
     g.drawImage(lumiere,0,0,VW,VH);
     // étoiles
