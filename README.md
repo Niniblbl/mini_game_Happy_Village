@@ -18,6 +18,7 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Maisons des habitants** : chacun ouvre sa porte à certaines heures (Moka 11h00–12h30, Brioche 15h00–16h00, Gaston 17h00–18h30). Chaque intérieur a son thème : salon de thé cosy chez Moka, cœurs et nuages chez Brioche, pêche et aquarium chez Gaston. On peut s'y promener et parler à l'habitant, mais pas toucher à sa déco.
 - **Encyclopédie** de 26 créatures : 13 poissons, 9 insectes et 4 trésors de la mer.
 - **Musée** : Plume la chouette expose les créatures qu'on lui donne, dans des aquariums, des vitrines et sur des socles.
+- **Atelier de couture** : fermé au début, Laine la brebis ouvre son atelier dès qu'on a 3 cœurs avec un habitant. On y achète des pulls et des pantalons de couleur, et un chapeau spécial par habitant à 5 cœurs (barrette cœur de Brioche, petit chapeau penché de Moka, bonnet grenouille de Gaston). On se change devant l'armoire de sa tente.
 - **Horloge du jeu** : une horloge ronde de 24 h (matin, midi, après-midi, nuit) part de l'heure réelle ; on fait tourner son aiguille pour avancer dans la journée, ou on revient à l'heure réelle. Le jour, lui, ne change qu'avec la vraie date. La nuit, les fenêtres et les lanternes s'allument.
 - **Sauvegarde automatique** dans le navigateur.
 - **Version mobile** avec croix directionnelle et bouton d'action.

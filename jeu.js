@@ -45,6 +45,17 @@ const HABITANTS = [
 ];
 const DEMANDES = [['Pomme',3],['Noix de coco',2],['Coquillage',4],['Étoile de mer',1],['Sardine',2],['Carpe',1],['Papillon blanc',1],['Coccinelle',1],['Conque',1],['Bar',1]];
 const TENTE = [22,20], BOUTIQUE = [20,13];
+// Vêtements : rangés dans la garde-robe (pas dans le sac), on se change devant l'armoire de sa tente.
+const VETEMENTS = {
+  'Pull corail':{type:'haut',col:'#ff7a59',prix:0}, 'Pull bleu ciel':{type:'haut',col:'#6fb7ff',prix:350}, 'Pull menthe':{type:'haut',col:'#5fcf9a',prix:350},
+  'Pull jaune':{type:'haut',col:'#ffcf3a',prix:350}, 'Pull rose':{type:'haut',col:'#ff9fc0',prix:350}, 'Pull lavande':{type:'haut',col:'#b49cff',prix:350},
+  'Pantalon bleu':{type:'bas',col:'#3d5a99',prix:0}, 'Pantalon marron':{type:'bas',col:'#7a5132',prix:300}, 'Pantalon vert':{type:'bas',col:'#3f7a4a',prix:300},
+  'Pantalon gris':{type:'bas',col:'#6b6f78',prix:300}, 'Pantalon crème':{type:'bas',col:'#e9dcc0',prix:300}, 'Pantalon bordeaux':{type:'bas',col:'#8a2f45',prix:300},
+  'Chapeau de paille':{type:'chapeau',prix:0},
+  'Barrette cœur':{type:'chapeau',prix:1500,ami:'brioche'}, 'Petit chapeau penché':{type:'chapeau',prix:1500,ami:'moka'}, 'Bonnet grenouille':{type:'chapeau',prix:1500,ami:'gaston'}
+};
+const TYPES_VET = [['haut','Pulls'],['bas','Pantalons'],['chapeau','Chapeaux']];
+const ATELIER = [16,24], LAINE = {esp:'mouton',corps:'#fdf6ec',visage:'#f3d9c0'};
 
 // ---------- Aléatoire déterministe ----------
 const rng = s => () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
@@ -74,8 +85,9 @@ poser(TENTE[0],TENTE[1],2,2,'tente');
 poser(BOUTIQUE[0],BOUTIQUE[1],4,2,'boutique');
 const MUSEE = [25,24];
 poser(MUSEE[0],MUSEE[1],4,3,'musee');
+poser(ATELIER[0],ATELIER[1],3,2,'atelier');
 // Chemins (tente -> boutique, maisons -> place) : calculés ici pour qu'aucun arbre ni rocher ne les bloque
-const CHEMINS = [[22,22,24,15], [22,15,24,15], [26,27,24,22], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,24,17])];   // longent la tente au lieu de la traverser
+const CHEMINS = [[22,22,24,15], [22,15,24,15], [26,27,24,22], [17,26,24,27], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,24,17])];   // longent la tente au lieu de la traverser
 CHEMINS.forEach(([a,b,c,d])=>{
   for(let x=Math.min(a,c);x<=Math.max(a,c);x++) for(let j=-1;j<=1;j++) reserve.add(id(x,b+j));
   for(let y=Math.min(b,d);y<=Math.max(b,d);y++) for(let i=-1;i<=1;i++) reserve.add(id(c+i,y));
@@ -106,7 +118,7 @@ for(let n=0;n<90;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(
 // ---------- État du joueur ----------
 let S;
 const SAUV='ile-des-pommiers-v1';
-const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
+const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, garderobe:{'Pull corail':1,'Pantalon bleu':1,'Chapeau de paille':1}, tenue:{haut:'Pull corail',bas:'Pantalon bleu',chapeau:'Chapeau de paille'}, annonces:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
 const aujourdhui = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
 // ---------- Canvas ----------
@@ -375,6 +387,19 @@ function dBatiment(b,nuit){
     g.fillStyle='#5b3a2a'; g.beginPath(); g.roundRect(X+w/2-11,Y+h-40,22,30,[11,11,0,0]); g.fill();
     g.fillStyle=nuit>.25?'#ffd56b':'#9fd6ea'; g.fillRect(X+w/2-30,Y+h-38,10,16); g.fillRect(X+w/2+20,Y+h-38,10,16);
     g.fillStyle='#fff8e6'; g.fillRect(X+w/2-30,Y+h+2,60,16); g.fillStyle='#3b2a1a'; g.font='700 12px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Musée',X+w/2,Y+h+14);
+  } else if(b.type==='atelier'){
+    const ouv=atelierOuvert();
+    ombre(X+w/2,Y+h,w/2);
+    g.fillStyle='#f3c6d9'; g.fillRect(X+4,Y+22,w-8,h-22);
+    for(let i=0;i<6;i++){ g.fillStyle=i%2?'#fff':'#b49cff'; g.fillRect(X+i*w/6,Y,w/6,22); }
+    g.fillStyle='#b49cff'; for(let i=0;i<6;i++){ if(i%2) continue; g.beginPath(); g.arc(X+i*w/6+w/12,Y+22,w/12,0,Math.PI); g.fill(); }
+    if(ouv){ g.fillStyle='#7a4a6a'; g.fillRect(X+10,Y+22,w-20,14);
+      ['#6fb7ff','#5fcf9a','#ffcf3a','#ff9fc0'].forEach((cl,i)=>{ g.fillStyle=cl; g.fillRect(X+16+i*17,Y+25,11,9); });
+      dAnimal(X+w/2,Y+34,LAINE,0,0); }
+    else { g.fillStyle='#b07b4f'; g.fillRect(X+10,Y+22,w-20,14); g.strokeStyle='#8a5a36'; g.lineWidth=1.5; for(let i=1;i<5;i++){ g.beginPath(); g.moveTo(X+10+i*(w-20)/5,Y+22); g.lineTo(X+10+i*(w-20)/5,Y+36); g.stroke(); } }
+    g.fillStyle='#e9c890'; g.fillRect(X,Y+34,w,12);
+    if(!ouv){ g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(X+w/2-22,Y+38,44,16,4); g.fill(); g.fillStyle='#d8434e'; g.font='800 11px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Fermé',X+w/2,Y+50); }
+    g.fillStyle='#fff8e6'; g.fillRect(X+w/2-34,Y+h+2,68,16); g.fillStyle='#3b2a1a'; g.font='700 12px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Atelier',X+w/2,Y+h+14);
   } else if(b.type==='tente'){
     ombre(X+w/2,Y+h,w/2);
     g.fillStyle='#ff9b6a'; g.beginPath(); g.moveTo(X,Y+h); g.lineTo(X+w/2,Y+4); g.lineTo(X+w,Y+h); g.closePath(); g.fill();
@@ -403,9 +428,11 @@ function dAnimal(x,y,a,dir,pas){
     [-1,1].forEach(d=>{ g.fillStyle='#fff'; g.beginPath(); g.arc(x+d*4,y-21,4,0,7); g.fill(); g.fillStyle='#2a1d14'; g.beginPath(); g.arc(x+d*4,y-21,2,0,7); g.fill(); });
     g.fillStyle='#e8a33d'; g.beginPath(); g.moveTo(x-2,y-17); g.lineTo(x+2,y-17); g.lineTo(x,y-13); g.fill();
     g.fillStyle='#3b2a1a'; g.fillRect(x-5,y-2,3,3); g.fillRect(x+2,y-2,3,3); return; }
+  if(a.esp==='mouton'){ g.fillStyle=a.corps; for(let k=0;k<9;k++){ const an=k*.7; g.beginPath(); g.arc(x+Math.cos(an)*11,y-23+Math.sin(an)*10,5.5,0,7); g.fill(); } g.beginPath(); g.ellipse(x,y-10,11,9,0,0,7); g.fill(); g.fillStyle='#c9a98a'; [-1,1].forEach(d=>{ g.beginPath(); g.ellipse(x+d*12,y-25,5,2.5,d*.4,0,7); g.fill(); }); }
   if(a.esp==='lapin'){ [-5,5].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+d,y-38,4,11,d*.04,0,7); g.fill(); g.fillStyle='#f6b7c3'; g.beginPath(); g.ellipse(x+d,y-37,2,7,0,0,7); g.fill(); }); }
   if(a.esp==='ecureuil'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-3,y-29); g.lineTo(x+d,y-37); g.lineTo(x+d+3,y-29); g.fill(); }); }
-  g.fillStyle=a.esp==='grenouille'?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,10,0,7); g.fill();
+  g.fillStyle=a.esp==='grenouille'?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,a.esp==='mouton'?8.5:10,0,7); g.fill();
+  if(a.esp==='mouton'){ g.fillStyle=a.corps; [-4,0,4].forEach(d=>{ g.beginPath(); g.arc(x+d,y-31,4,0,7); g.fill(); }); }
   if(a.esp==='grenouille'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.arc(x+d,y-30,5,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(x+d,y-30,3.5,0,7); g.fill(); g.fillStyle='#222'; g.beginPath(); g.arc(x+d+(dir===1?1:dir===3?-1:0),y-30+(dir===0?1:0),1.8,0,7); g.fill(); });
     if(dir!==2){ g.strokeStyle='#2f6b2a'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y-21,5,.2,Math.PI-.2); g.stroke(); } return; }
   if(dir===2) return;
@@ -414,17 +441,29 @@ function dAnimal(x,y,a,dir,pas){
   g.fillStyle=a.esp==='herisson'?'#3b2a1a':'#e98fa0'; g.beginPath(); g.arc(x+ox,y-19,1.8,0,7); g.fill();
   g.fillStyle='#f6a0a066'; g.beginPath(); g.arc(x-7+ox,y-19,2.5,0,7); g.arc(x+7+ox,y-19,2.5,0,7); g.fill();
 }
-function dJoueur(p){
-  const x=p.x, y=p.y, b=p.bouge?Math.sin(p.pas)*2:0;
-  ombre(x,y,11);
-  g.fillStyle='#3d5a99'; g.fillRect(x-7,y-6,5,6+Math.max(0,b)); g.fillRect(x+2,y-6,5,6+Math.max(0,-b));
-  g.fillStyle='#ff7a59'; g.beginPath(); g.ellipse(x,y-12,10,9,0,0,7); g.fill();
-  g.fillStyle='#ffd9b8'; g.beginPath(); g.arc(x,y-27,11,0,7); g.fill();
-  g.fillStyle='#5b3a24'; g.beginPath(); g.arc(x,y-30,11.5,Math.PI,0); g.fill();
-  if(p.dir===2){ g.beginPath(); g.arc(x,y-28,11.5,0,7); g.fill(); }
-  else { const ox=p.dir===1?3:p.dir===3?-3:0; g.fillStyle='#2a1d14'; g.beginPath(); g.arc(x-4+ox,y-25,1.8,0,7); g.arc(x+4+ox,y-25,1.8,0,7); g.fill(); g.fillStyle='#ffb3a066'; g.beginPath(); g.arc(x-7+ox,y-21,2.5,0,7); g.arc(x+7+ox,y-21,2.5,0,7); g.fill(); }
-  g.fillStyle='#f6d98c'; g.beginPath(); g.ellipse(x,y-38,15,4,0,0,7); g.fill(); g.fillRect(x-8,y-46,16,8);
+function dJoueur(p,tn=S.tenue,c=g){
+  const x=p.x, y=p.y, b=p.bouge?Math.sin(p.pas)*2:0, vh=VETEMENTS[tn.haut]||VETEMENTS['Pull corail'], vb=VETEMENTS[tn.bas]||VETEMENTS['Pantalon bleu'];
+  c.fillStyle='rgba(20,40,20,.22)'; c.beginPath(); c.ellipse(x,y,11,4.4,0,0,7); c.fill();
+  c.fillStyle=vb.col; c.fillRect(x-7,y-6,5,6+Math.max(0,b)); c.fillRect(x+2,y-6,5,6+Math.max(0,-b));
+  c.fillStyle=vh.col; c.beginPath(); c.ellipse(x,y-12,10,9,0,0,7); c.fill();
+  c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(x-8,y-7,16,2.5);                  // côtes du pull
+  c.fillStyle='#ffd9b8'; c.beginPath(); c.arc(x,y-27,11,0,7); c.fill();
+  c.fillStyle='#5b3a24'; c.beginPath(); c.arc(x,y-30,11.5,Math.PI,0); c.fill();
+  if(p.dir===2){ c.beginPath(); c.arc(x,y-28,11.5,0,7); c.fill(); }
+  else { const ox=p.dir===1?3:p.dir===3?-3:0; c.fillStyle='#2a1d14'; c.beginPath(); c.arc(x-4+ox,y-25,1.8,0,7); c.arc(x+4+ox,y-25,1.8,0,7); c.fill(); c.fillStyle='#ffb3a066'; c.beginPath(); c.arc(x-7+ox,y-21,2.5,0,7); c.arc(x+7+ox,y-21,2.5,0,7); c.fill(); }
+  dChapeau(c,x,y,tn.chapeau,p.dir);
 }
+function dChapeau(c,x,y,n,dir){
+  if(n==='Chapeau de paille'){ c.fillStyle='#f6d98c'; c.beginPath(); c.ellipse(x,y-38,15,4,0,0,7); c.fill(); c.fillRect(x-8,y-46,16,8); }
+  if(n==='Barrette cœur'){ const s=dir===3?-1:1; c.fillStyle='#ff5f8f'; coeur(c,x+8*s,y-35,6); c.fill(); c.fillStyle='#ffd0de'; coeur(c,x+8*s-1.5,y-36,2.5); c.fill(); }
+  if(n==='Petit chapeau penché'){ c.save(); c.translate(x+4,y-39); c.rotate(.38);
+    c.fillStyle='#5f8a45'; c.beginPath(); c.ellipse(0,0,11,3,0,0,7); c.fill(); c.beginPath(); c.roundRect(-6.5,-10,13,10,[5,5,0,0]); c.fill();
+    c.fillStyle='#e8b04a'; c.fillRect(-6.5,-3.5,13,3); c.fillStyle='#8fcf6a'; c.beginPath(); c.ellipse(7,-6,2.5,5,.7,0,7); c.fill(); c.restore(); }
+  if(n==='Bonnet grenouille'){ c.fillStyle='#6fbf4f'; c.beginPath(); c.arc(x,y-30,12.5,Math.PI,0); c.fill(); c.fillStyle='#4f9a3a'; c.fillRect(x-12.5,y-32,25,4);
+    [-6,6].forEach(d=>{ c.fillStyle='#6fbf4f'; c.beginPath(); c.arc(x+d,y-42,5.5,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(x+d,y-42,3.8,0,7); c.fill();
+      if(dir!==2){ c.fillStyle='#222'; c.beginPath(); c.arc(x+d,y-41.5,1.9,0,7); c.fill(); } }); }
+}
+function apercu(cvs,tn,dir=0){ const c=cvs.getContext('2d'), k=cvs.width/48; c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,48,56); dJoueur({x:24,y:52,dir,bouge:false,pas:0},tn,c); }
 function dPlante(p){
   const st=Math.min(3, Math.floor((Date.now()-p.t)/40000));
   const x=p.x*T+16, y=p.y*T+24;
@@ -584,6 +623,9 @@ function parler(h){
         retirer(q.n,q.k); const r=recompense(q); S.ecus+=r; q.fait=true; S.amitie[h.id]=(S.amitie[h.id]||0)+1; bip(880); bip(1320,.15);
         const suite=[`Merci mille fois ! Tiens, ${r} écus pour toi.`];
         if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ma ${h.cadeau.toLowerCase()} !`); }
+        if(S.amitie[h.id]>=3 && !S.annonces.atelier){ S.annonces.atelier=1; suite.push('Oh, et tu sais quoi ? Laine ouvre enfin son atelier de couture, à l\'ouest du musée. Va y faire un tour !'); }
+        const chap=Object.keys(VETEMENTS).find(n=>VETEMENTS[n].ami===h.id);
+        if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${chap.toLowerCase()}. Il t'attend à l'atelier !`); }
         majQuetes(); majHud(); sauver(); return suite; }});
     } else lignes.push(`Dis, tu pourrais m'apporter ${q.k} × ${q.n} ? Je te donnerai ${recompense(q)} écus.`);
   } else lignes.push('Merci encore pour tout à l\'heure. Reviens demain, j\'aurai peut-être besoin de toi !');
@@ -625,6 +667,45 @@ function ouvrirBoutique(){
   fen.querySelector('#b-ferme').focus();
 }
 function fermerBoutique(){ fen.style.display='none'; cv.focus(); }
+const atelierOuvert=()=>HABITANTS.some(h=>(S.amitie[h.id]||0)>=3);
+const amiDe=id=>HABITANTS.find(h=>h.id===id);
+const armoireChezSoi=()=>S.tente.some(d=>d.n==='Armoire');
+function ouvrirAtelier(){
+  const ligne=n=>{ const v=VETEMENTS[n], a=v.ami&&amiDe(v.ami), dispo=!a||(S.amitie[v.ami]||0)>=5;
+    const bouton=S.garderobe[n]?'<button disabled>Dans ta garde-robe</button>':!dispo?`<button disabled>5 ♥ avec ${a.nom}</button>`:`<button data-vet="${n}">${v.prix} écus</button>`;
+    return `<div class="ligne${dispo?'':' verrou'}"><canvas width="96" height="112" data-vet-ap="${n}" style="width:48px"></canvas><span>${dispo||S.garderobe[n]?n:'Création secrète'}${a?`<br><small>Spécial ${a.nom}</small>`:''}</span>${bouton}</div>`; };
+  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Atelier de Laine</h2>
+  <p>« Bêêê-nvenue ! Tout est cousu main. Les vêtements partent dans ta garde-robe : change-toi devant l'armoire de ta tente. » — Tu as <b>${S.ecus}</b> écus.</p>
+  <div class="cols">${TYPES_VET.map(([t,nom])=>`<div><h3>${nom}</h3>${Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && VETEMENTS[n].prix).map(ligne).join('')}</div>`).join('')}</div>`;
+  fen.querySelectorAll('[data-vet-ap]').forEach(cvs=>{ const n=cvs.dataset.vetAp, v=VETEMENTS[n], a=v.ami&&amiDe(v.ami);
+    if(a && (S.amitie[v.ami]||0)<5 && !S.garderobe[n]){ const c=cvs.getContext('2d'); c.setTransform(2,0,0,2,0,0); c.fillStyle='#e9c26e'; c.font='800 26px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('?',24,38); return; }
+    apercu(cvs,{...S.tenue,[v.type]:n}); });
+  fen.style.display='block';
+  fen.querySelector('#b-ferme').onclick=fermerBoutique;
+  fen.querySelectorAll('[data-vet]').forEach(b=>b.onclick=()=>{ const n=b.dataset.vet;
+    if(S.ecus<VETEMENTS[n].prix){ toast('Pas assez d\'écus…'); bip(200); return; }
+    S.ecus-=VETEMENTS[n].prix; S.garderobe[n]=1; bip(990); bip(1320,.1); majHud(); sauver();
+    toast(n+' ajouté(e) à ta garde-robe !'+(armoireChezSoi()?' Change-toi devant ton armoire.':' Il te faut une armoire chez toi : Pépin en vend.'));
+    ouvrirAtelier(); });
+  fen.querySelector('#b-ferme').focus();
+}
+// ---------- Armoire : se changer ----------
+function ouvrirArmoire(idx){
+  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton armoire</h2>
+  <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div>${TYPES_VET.map(([t,nom])=>{
+    const liste=Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && S.garderobe[n]);
+    if(t==='chapeau') liste.push('');
+    return `<h3>${nom}</h3><div class="habits">${liste.map(n=>`<button class="habit${S.tenue[t]===n?' on':''}" data-t="${t}" data-n="${n}"><canvas width="96" height="112"></canvas><span>${n||'Sans chapeau'}</span></button>`).join('')}</div>`; }).join('')}
+    <p><small>Envie d'autres vêtements ? ${atelierOuvert()?'Passe à l\'atelier de Laine !':'L\'atelier de Laine ouvrira quand tu seras très ami(e) avec un habitant.'}</small></p>
+    <button id="b-ranger-armoire" class="secondaire">Ranger l'armoire dans le sac</button></div></div>`;
+  apercu(fen.querySelector('#ap-grand'),S.tenue);
+  fen.querySelectorAll('.habit').forEach(b=>{ apercu(b.querySelector('canvas'),{...S.tenue,[b.dataset.t]:b.dataset.n});
+    b.onclick=()=>{ S.tenue[b.dataset.t]=b.dataset.n; bip(700,.05,'triangle'); sauver(); ouvrirArmoire(idx); fen.querySelector(`.habit[data-t="${b.dataset.t}"][data-n="${b.dataset.n}"]`).focus(); }; });
+  fen.querySelector('#b-ranger-armoire').onclick=()=>{ const d=S.tente.splice(idx,1)[0]; ajouter(d.n); fermerBoutique(); toast('Rangé dans le sac : '+d.n); };
+  fen.style.display='block';
+  fen.querySelector('#b-ferme').onclick=fermerBoutique;
+  if(!document.activeElement||!fen.contains(document.activeElement)) fen.querySelector('#b-ferme').focus();
+}
 const fenOuverte = () => [...document.querySelectorAll('.fen')].some(f=>f.style.display==='block');
 function ouvrirPop(nom){
   const p=document.getElementById('p-'+nom), deja=p.style.display==='block';
@@ -650,6 +731,10 @@ function agir(){
   if(h){ h.dir=[2,3,0,1][J.dir]; parler(h); return; }
   const bq=batiments.find(b=>b.type==='boutique'), porte=[(bq.x+2)*T, (bq.y+2)*T+8];
   if(Math.hypot(fx-porte[0],fy-porte[1])<44){ ouvrirBoutique(); return; }
+  const at=batiments.find(b=>b.type==='atelier');
+  if(Math.hypot(fx-(at.x+1.5)*T,fy-((at.y+2)*T+8))<40){
+    if(atelierOuvert()) ouvrirAtelier(); else { toast('Fermé… Une affichette : « Ouverture dès 3 ♥ avec un habitant ! »'); bip(260,.08,'triangle'); }
+    return; }
   const tn=batiments.find(b=>b.type==='tente');
   if(Math.hypot(fx-(tn.x+1)*T,fy-(tn.y+2)*T)<30){ entrer('tente'); return; }
   const mu=batiments.find(b=>b.type==='musee');
@@ -714,6 +799,9 @@ function agirInterieur(){
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T);
   if(scene==='tente'){
     const di=objetSous(S.tente,tx,ty);
+    // l'armoire se détecte un peu plus largement (devant soi ou juste au-dessus), pour ne pas la rater d'un pixel
+    const ai=[[tx,ty],[tx,Math.floor((fy-14)/T)],[Math.floor(J.x/T),Math.floor((J.y-40)/T)]].map(([a,b])=>S.tente.findIndex(d=>d.n==='Armoire'&&couvre(d,a,b))).find(i=>i>=0);
+    if(ai!==undefined && !sel){ ouvrirArmoire(ai); return; }
     if(di>=0 && !sel){ const d=S.tente.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
     if(sel && ITEMS[sel].c==='deco'){
       const n=sel, e=emplacement(n,tx,ty);
@@ -980,6 +1068,8 @@ function demarrer(data){
   if(data && data.ecus!==undefined) charge=data;
   else { try{ charge=JSON.parse(localStorage.getItem(SAUV)||'null'); }catch(e){} }
   S=Object.assign(nouvelEtat(), charge||{});
+  S.deco=S.deco.filter(d=>{ const [w,h]=dims(d); for(let j=d.y;j<d.y+h;j++) for(let i=d.x;i<d.x+w;i++) if(bati[id(i,j)]){ S.sac[d.n]=(S.sac[d.n]||0)+1; return false; } return true; });
+  S.plantes=S.plantes.filter(p=>!bati[id(p.x,p.y)]);
   [J.x,J.y]=S.joueur; if(bloque(J.x,J.y)){ J.x=TENTE[0]*T+32; J.y=(TENTE[1]+2)*T+20; }
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
   dessinerFond(); nouvelleJournee(); majSac(); majQuetes(); majEncy(); majHud();
