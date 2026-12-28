@@ -10,13 +10,14 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 
 - **Exploration** d'une île avec une plage, une mare, des pommiers, des palmiers et des fleurs sauvages.
 - **Cueillette** : secouer les arbres pour faire tomber pommes et noix de coco, qui repoussent avec le temps.
-- **Pêche** en mer ou dans la mare : il faut réagir dès que le « ! » apparaît. Certains poissons ne sortent qu'à certaines heures.
-- **Insectes** : papillons, coccinelles et libellules le jour, lucioles la nuit.
+- **Pêche** en mer ou dans la mare : il faut réagir dès que le « ! » apparaît. Certains poissons ne sortent que la nuit (anguille, calmar, écrevisse), et deux poissons rares n'apparaissent qu'à heure fixe : le poisson-lune (10h–14h) et le poisson lanterne (minuit–4h).
+- **Insectes** : papillons, coccinelles et libellules le jour ; lucioles, phalènes et grillons la nuit. Deux insectes rares à heure fixe : le papillon arc-en-ciel (12h–14h) et le scarabée lunaire (22h–4h).
 - **Habitants** : Moka la hérissonne, Brioche la lapine et Gaston la grenouille confient chaque jour une petite demande. Après trois services rendus, ils offrent un cadeau.
 - **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne, un banc ou des meubles (lit, chaise, table, armoire, étagère, fauteuil, lampe, tapis), puis les planter ou les poser.
 - **Ta tente** : on y entre par la porte. Vide au départ, elle se meuble et se décore librement.
 - **Maisons des habitants** : chacun ouvre sa porte à certaines heures (Moka 11h00–12h30, Brioche 15h00–16h00, Gaston 17h00–18h30). Chaque intérieur a son thème : salon de thé cosy chez Moka, cœurs et nuages chez Brioche, pêche et aquarium chez Gaston. On peut s'y promener et parler à l'habitant, mais pas toucher à sa déco.
-- **Encyclopédie** de 17 poissons, insectes et trésors de la mer.
+- **Encyclopédie** de 26 créatures : 13 poissons, 9 insectes et 4 trésors de la mer.
+- **Musée** : Plume la chouette expose les créatures qu'on lui donne, dans des aquariums, des vitrines et sur des socles.
 - **Jour et nuit** synchronisés avec l'heure réelle : les fenêtres et les lanternes s'allument le soir.
 - **Sauvegarde automatique** dans le navigateur.
 - **Version mobile** avec croix directionnelle et bouton d'action.

@@ -8,9 +8,16 @@ const ITEMS = {
   'Daurade':{v:200,c:'poisson',col:'#e2b74a',hab:'mer',h:[6,18],p:4}, 'Poulpe':{v:350,c:'poisson',col:'#c0607a',hab:'mer',h:[18,30],p:3},
   'Raie':{v:500,c:'poisson',col:'#6c7a86',hab:'mer',h:[16,28],p:1.5}, 'Carpe':{v:90,c:'poisson',col:'#c99a52',hab:'mare',h:[0,24],p:10},
   'Poisson-chat':{v:200,c:'poisson',col:'#5b5246',hab:'mare',h:[17,32],p:4}, 'Brochet':{v:300,c:'poisson',col:'#6f8f4a',hab:'mare',h:[0,24],p:2},
+  // poissons de nuit et poissons rares à heure fixe
+  'Anguille':{v:400,c:'poisson',col:'#5b6b3a',hab:'mer',h:[20,29],p:4}, 'Calmar':{v:450,c:'poisson',col:'#f0a8b0',hab:'mer',h:[19,29],p:3},
+  'Écrevisse':{v:250,c:'poisson',col:'#c8553a',hab:'mare',h:[18,30],p:5},
+  'Poisson-lune':{v:1200,c:'poisson',col:'#c3cad3',hab:'mer',h:[10,14],p:.8,rare:1}, 'Poisson lanterne':{v:1500,c:'poisson',col:'#2f4470',hab:'mer',h:[0,4],p:.8,rare:1},
   'Papillon blanc':{v:60,c:'insecte',col:'#ffffff',jour:1,p:10}, 'Papillon bleu':{v:250,c:'insecte',col:'#4aa3ff',jour:1,p:2},
   'Coccinelle':{v:80,c:'insecte',col:'#e23b2e',jour:1,p:6}, 'Libellule':{v:180,c:'insecte',col:'#3fc1a0',jour:1,p:4,mare:1},
   'Luciole':{v:300,c:'insecte',col:'#fff27a',nuit:1,p:8},
+  // insectes de nuit et insectes rares à heure fixe
+  'Phalène':{v:150,c:'insecte',col:'#d8c9a3',nuit:1,p:8}, 'Grillon':{v:180,c:'insecte',col:'#7a6230',nuit:1,p:6},
+  'Scarabée lunaire':{v:1300,c:'insecte',col:'#5fd4ff',nuit:1,p:1.2,h:[22,28],rare:1}, 'Papillon arc-en-ciel':{v:1500,c:'insecte',col:'#ff7aa2',jour:1,p:1.2,h:[12,14],rare:1},
   'Graines':{v:20,c:'graine',col:'#b5874a',prix:80}, 'Lanterne':{v:300,c:'deco',col:'#ffcf5a',prix:600},
   'Banc':{v:200,c:'deco',col:'#a06a3b',prix:400}, 'Théière':{v:500,c:'deco',col:'#7bb6a4'},
   'Plante en pot':{v:500,c:'deco',col:'#4f9a4a'}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},
@@ -65,8 +72,10 @@ function poser(x,y,w,h,type,extra){
 HABITANTS.forEach(h=>poser(h.maison[0],h.maison[1],3,2,'maison',{hab:h}));
 poser(TENTE[0],TENTE[1],2,2,'tente');
 poser(BOUTIQUE[0],BOUTIQUE[1],4,2,'boutique');
+const MUSEE = [25,24];
+poser(MUSEE[0],MUSEE[1],4,3,'musee');
 // Chemins (tente -> boutique, maisons -> place) : calculés ici pour qu'aucun arbre ni rocher ne les bloque
-const CHEMINS = [[22,22,24,15], [22,15,24,15], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,24,17])];   // longent la tente au lieu de la traverser
+const CHEMINS = [[22,22,24,15], [22,15,24,15], [26,27,24,22], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,24,17])];   // longent la tente au lieu de la traverser
 CHEMINS.forEach(([a,b,c,d])=>{
   for(let x=Math.min(a,c);x<=Math.max(a,c);x++) for(let j=-1;j<=1;j++) reserve.add(id(x,b+j));
   for(let y=Math.min(b,d);y<=Math.max(b,d);y++) for(let i=-1;i<=1;i++) reserve.add(id(c+i,y));
@@ -97,7 +106,7 @@ for(let n=0;n<90;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(
 // ---------- État du joueur ----------
 let S;
 const SAUV='ile-des-pommiers-v1';
-const nouvelEtat = () => ({ecus:300, sac:{'Graines':3}, ency:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
+const nouvelEtat = () => ({ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
 const aujourdhui = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
 // ---------- Canvas ----------
@@ -151,12 +160,20 @@ function icone(c,n,x,y,s){
   const rond=(a,b,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(a,b,r,0,7);c.fill();c.stroke();};
   if(n==='Pomme'){ rond(16,18,10,col); c.fillStyle='#5aa83c'; c.beginPath(); c.ellipse(20,7,5,2.5,-.5,0,7); c.fill(); c.fillStyle='#fff8'; c.beginPath(); c.arc(12,14,3,0,7); c.fill(); }
   else if(n==='Noix de coco'){ rond(16,17,11,col); c.fillStyle='#4a2f1a'; [[12,12],[18,11],[15,16]].forEach(([a,b])=>{c.beginPath();c.arc(a,b,1.6,0,7);c.fill();}); }
+  else if(n==='Anguille'){ c.strokeStyle=col; c.lineWidth=6; c.lineCap='round'; c.beginPath(); c.moveTo(3,20); c.bezierCurveTo(10,8,16,28,29,12); c.stroke(); c.fillStyle='#222'; c.beginPath(); c.arc(27,12,1.5,0,7); c.fill(); }
+  else if(n==='Calmar'){ c.fillStyle=col; c.beginPath(); c.moveTo(16,2); c.lineTo(23,16); c.lineTo(9,16); c.closePath(); c.fill(); c.stroke(); c.fillRect(10,15,12,6); for(let k=0;k<5;k++) c.fillRect(9+k*3,20,2,9); c.fillStyle='#222'; c.fillRect(12,16,2,2); c.fillRect(18,16,2,2); }
+  else if(n==='Écrevisse'){ c.fillStyle=col; c.beginPath(); c.ellipse(16,19,5,9,0,0,7); c.fill(); c.stroke(); [[-1],[1]].forEach(([d])=>{ c.beginPath(); c.ellipse(16+d*9,7,4,5,d*.4,0,7); c.fill(); c.stroke(); c.fillRect(16+d*4-1,10,2,4); }); c.fillStyle='#222'; c.fillRect(13,12,2,2); c.fillRect(17,12,2,2); }
+  else if(n==='Poisson-lune'){ c.fillStyle=col; c.beginPath(); c.ellipse(15,16,10,12,0,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(14,4); c.lineTo(18,0); c.lineTo(20,6); c.fill(); c.beginPath(); c.moveTo(14,28); c.lineTo(18,32); c.lineTo(20,26); c.fill(); c.fillRect(24,13,5,6); c.fillStyle='#222'; c.beginPath(); c.arc(9,13,1.8,0,7); c.fill(); }
+  else if(n==='Poisson lanterne'){ c.fillStyle='#fff27a44'; c.beginPath(); c.arc(9,4,6,0,7); c.fill(); c.fillStyle=col; c.beginPath(); c.ellipse(16,19,11,8,0,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(26,19); c.lineTo(31,13); c.lineTo(31,25); c.fill(); c.strokeStyle='#9aa6c0'; c.beginPath(); c.moveTo(11,12); c.quadraticCurveTo(8,4,9,5); c.stroke(); c.fillStyle='#fff27a'; c.beginPath(); c.arc(9,4,2.8,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(9,18,2.2,0,7); c.fill(); }
   else if(it.c==='poisson'){ c.fillStyle=col; c.beginPath(); c.ellipse(15,16,11,6.5,0,0,7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(25,16); c.lineTo(31,10); c.lineTo(31,22); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#222'; c.beginPath(); c.arc(9,14.5,1.6,0,7); c.fill();
     if(n==='Poulpe'){ c.clearRect(0,0,32,32); rond(16,13,9,col); c.fillStyle=col; for(let k=0;k<4;k++){c.fillRect(8+k*5,18,3,10);} c.fillStyle='#222'; c.fillRect(12,12,2,2); c.fillRect(18,12,2,2); }
     if(n==='Raie'){ c.clearRect(0,0,32,32); c.fillStyle=col; c.beginPath(); c.moveTo(16,6); c.lineTo(30,16); c.lineTo(16,22); c.lineTo(2,16); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(16,22); c.lineTo(17,31); c.strokeStyle=col; c.stroke(); } }
   else if(n==='Coccinelle'){ rond(16,17,9,col); c.fillStyle='#222'; c.beginPath(); c.arc(16,9,4,0,7); c.fill(); [[12,15],[20,15],[13,21],[19,21]].forEach(([a,b])=>{c.beginPath();c.arc(a,b,1.8,0,7);c.fill();}); c.fillRect(15.4,10,1.2,16); }
   else if(n==='Luciole'){ c.fillStyle='#fff6a855'; c.beginPath(); c.arc(16,18,13,0,7); c.fill(); rond(16,18,6,col); c.fillStyle='#5b4a2a'; c.beginPath(); c.ellipse(16,10,3,5,0,0,7); c.fill(); }
   else if(n==='Libellule'){ c.fillStyle='#bdeeff99'; [[-1,8],[1,8]].forEach(([d])=>{c.beginPath();c.ellipse(16+d*8,11,8,3,d*.3,0,7);c.fill();c.beginPath();c.ellipse(16+d*8,17,7,2.5,-d*.3,0,7);c.fill();}); c.fillStyle=col; c.fillRect(14.5,6,3,22); }
+  else if(n==='Grillon'){ c.fillStyle=col; c.beginPath(); c.ellipse(16,18,6,10,0,0,7); c.fill(); c.stroke(); c.strokeStyle=col; c.lineWidth=2.5; c.beginPath(); c.moveTo(11,20); c.lineTo(4,14); c.lineTo(3,28); c.moveTo(21,20); c.lineTo(28,14); c.lineTo(29,28); c.moveTo(14,8); c.lineTo(8,1); c.moveTo(18,8); c.lineTo(24,1); c.stroke(); }
+  else if(n==='Scarabée lunaire'){ c.fillStyle='#5fd4ff33'; c.beginPath(); c.arc(16,17,15,0,7); c.fill(); rond(16,18,9,col); c.fillStyle='#1f4f7a'; c.beginPath(); c.arc(16,9,4,0,7); c.fill(); c.fillRect(15.4,10,1.2,16); c.fillStyle='#fff8d6'; c.beginPath(); c.arc(20,20,4,0,7); c.fill(); c.fillStyle=col; c.beginPath(); c.arc(22,19,3.4,0,7); c.fill(); }
+  else if(n==='Papillon arc-en-ciel'){ [['#ff7aa2',-1,11],['#ffd34d',1,11],['#7fd3ff',-1,21],['#9fe08a',1,21]].forEach(([cc,d,y])=>{ c.fillStyle=cc; c.beginPath(); c.ellipse(16+d*7,y,y<15?7:5,y<15?6:4.5,0,0,7); c.fill(); c.stroke(); }); c.fillStyle='#3b2a1a'; c.fillRect(14.8,7,2.4,20); }
   else if(it.c==='insecte'){ c.fillStyle=col; [[-1],[1]].forEach(([d])=>{c.beginPath();c.ellipse(16+d*7,11,7,6,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(16+d*6,21,5,4.5,0,0,7);c.fill();c.stroke();}); c.fillStyle='#3b2a1a'; c.fillRect(14.8,7,2.4,20); }
   else if(n==='Coquillage'){ c.fillStyle=col; c.beginPath(); c.moveTo(16,27); c.lineTo(4,12); c.quadraticCurveTo(16,0,28,12); c.closePath(); c.fill(); c.stroke(); c.strokeStyle='#d99a85'; for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(16,26);c.lineTo(16+k*5,8+Math.abs(k)*2);c.stroke();} }
   else if(n==='Conque'){ c.fillStyle=col; c.beginPath(); c.moveTo(4,22); c.quadraticCurveTo(8,4,26,8); c.quadraticCurveTo(30,22,14,28); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#fde3d3'; c.beginPath(); c.ellipse(17,17,5,7,.6,0,7); c.fill(); }
@@ -242,10 +259,22 @@ const MEUBLE = {
     [['#ff8a3d',w*.35,-14],['#ffd34d',w*.62,-8],['#ff6f91',w*.5,-20]].forEach(([col,a,b])=>{ c.fillStyle=col; c.beginPath(); c.ellipse(x+a,y+b,5,3,0,0,7); c.fill(); c.beginPath(); c.moveTo(x+a+4,y+b); c.lineTo(x+a+8,y+b-3); c.lineTo(x+a+8,y+b+3); c.fill(); });
     c.fillStyle='rgba(255,255,255,.8)'; [[.3,-22],[.33,-17]].forEach(([a,b])=>{ c.beginPath(); c.arc(x+w*a,y+b,1.8,0,7); c.fill(); });
   },
-  nenuphar(c,x,y,w,h){ icone(c,'Nénuphar en pot',x+2,y-10,w-4); }
+  nenuphar(c,x,y,w,h){ icone(c,'Nénuphar en pot',x+2,y-10,w-4); },
+  vide(){},
+  // Vitrines du musée : aquarium (poissons), cloche de verre (insectes), socle (trésors de la mer)
+  vitrine(c,x,y,w,h,col,o){
+    const donne=S.musee && S.musee[o.n];
+    if(o.cat==='poisson'){ c.fillStyle='#6b4a2a'; c.fillRect(x+2,y+8,w-4,h-10); c.fillStyle='rgba(120,210,235,.85)'; c.fillRect(x+1,y-16,w-2,26); c.strokeStyle='#e8f6fb'; c.lineWidth=2; c.strokeRect(x+1,y-16,w-2,26); }
+    else if(o.cat==='insecte'){ c.fillStyle='#8a5a3c'; c.fillRect(x+3,y+4,w-6,h-6); c.fillStyle='rgba(225,245,255,.55)'; c.beginPath(); c.arc(x+w/2,y+4,13,Math.PI,0); c.fill(); c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=1.5; c.stroke(); }
+    else { c.fillStyle='#d9d2c3'; c.fillRect(x+6,y+2,w-12,h-4); c.fillStyle='#ebe5d8'; c.fillRect(x+3,y-2,w-6,6); }
+    if(donne) icone(c,o.n,x+4,o.cat==='mer'?y-24:y-14,w-8);
+    else { c.fillStyle='rgba(59,42,26,.45)'; c.font='800 14px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('?',x+w/2,y+(o.cat==='mer'?-6:2)); }
+  }
 };
 // Décorations murales (coordonnées en cases dans la zone du mur)
 const MURAL = {
+  plaque(c,x,y,o){ c.font='800 15px "Baloo 2",sans-serif'; const w=c.measureText(o.txt).width+28; c.fillStyle='#c9a24a'; c.beginPath(); c.roundRect(x,y,w,30,6); c.fill();
+    c.fillStyle='#fff8e6'; c.beginPath(); c.roundRect(x+3,y+3,w-6,24,4); c.fill(); c.fillStyle='#3b2a1a'; c.textAlign='left'; c.fillText(o.txt,x+14,y+21); },
   cadre(c,x,y,o){ c.fillStyle=o.col||'#e9c890'; c.fillRect(x,y,34,26); c.fillStyle=o.poisson?'#7fd3ee':'#bfe6f5'; c.fillRect(x+4,y+4,26,18);
     if(o.poisson){ c.fillStyle='#ff8a3d'; c.beginPath(); c.ellipse(x+16,y+13,7,4,0,0,7); c.fill(); c.beginPath(); c.moveTo(x+22,y+13); c.lineTo(x+27,y+9); c.lineTo(x+27,y+17); c.fill(); }
     else { c.fillStyle='#7cc25d'; c.beginPath(); c.moveTo(x+4,y+22); c.lineTo(x+14,y+10); c.lineTo(x+22,y+18); c.lineTo(x+30,y+12); c.lineTo(x+30,y+22); c.fill(); } },
@@ -262,6 +291,8 @@ const MURAL = {
     c.fillStyle='#ffd34d'; c.beginPath(); c.ellipse(x+18,y+22,5,3,0,0,7); c.fill(); c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.arc(x+14,y+14,4,0,7); c.fill(); }
 };
 const PIECES = {
+  musee:{nom:'Musée de l\'île', w:20, h:12, mur:'#3f6f5a', mur2:'#4a7e67', motif:'colonnes', sol:'#efe8da', sol2:'#e4dbc9', plinthe:'#c9a24a',
+    meubles:[], murs:[{t:'plaque',x:2.2,y:.55,txt:'Poissons'},{t:'plaque',x:8.3,y:.55,txt:'Trésors de la mer'},{t:'plaque',x:14.2,y:.55,txt:'Insectes'}]},
   tente:{nom:'Ta tente', mur:'#ffd3b0', mur2:'#ffbf94', motif:'rayures', sol:'#e9d2a2', sol2:'#e0c592', plinthe:'#c98a5a', meubles:[], murs:[]},
   moka:{nom:'Chez Moka', mur:'#dbe9c9', mur2:'#b9d49e', motif:'feuilles', sol:'#bf9466', sol2:'#b2875a', plinthe:'#7a5132',
     meubles:[
@@ -295,7 +326,13 @@ const PIECES = {
       {t:'nenuphar',x:8,y:7,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
     murs:[{t:'canne',x:3.3,y:.15},{t:'hublot',x:6.3,y:.45},{t:'cadre',x:8.5,y:.55,col:'#9fd6ea',poisson:1}]}
 };
-const PW=12, PH=10;   // pièce : 12 x 10 cases (murs sur les 2 premières rangées, porte en bas au milieu)
+{ const m=PIECES.musee.meubles, pos={poisson:[], insecte:[], mer:[[9,3],[10,3],[9,5],[10,5]]};
+  for(const y of [3,5,7,9]) for(const x of [1,3,5,7]) pos.poisson.push([x,y]);
+  for(const y of [3,5,7,9]) for(const x of [12,14,16,18]) pos.insecte.push([x,y]);
+  ['poisson','insecte','mer'].forEach(cat=>ENCY.filter(n=>ITEMS[n].c===cat).forEach((n,i)=>{ const [x,y]=pos[cat][i]; m.push({t:'vitrine',x,y,w:1,h:1,o:{cat,n}}); }));
+  m.push({t:'vide',x:11,y:8,w:1,h:1}); }   // place de Plume, la conservatrice
+const PLUME={id:'plume',nom:'Plume',esp:'chouette',corps:'#8a7560',visage:'#efe2c8',x:11.5*T,y:9*T-2,dir:0,pas:0};
+let PW=12, PH=10, PD=5;   // pièce : largeur, hauteur (murs sur les 2 premières rangées), 1re colonne de la porte (2 cases, en bas au milieu)
 
 // ---------- Dessin des éléments ----------
 function ombre(x,y,r){ g.fillStyle='rgba(20,40,20,.22)'; g.beginPath(); g.ellipse(x,y,r,r*.4,0,0,7); g.fill(); }
@@ -327,6 +364,17 @@ function dBatiment(b,nuit){
     g.fillStyle=nuit>.25?'#ffd56b':'#9fd6ea'; g.fillRect(X+14,Y+26,16,14); g.fillRect(X+w-30,Y+26,16,14);
     g.fillStyle='#3b2a1a'; g.font='700 12px "Baloo 2",sans-serif'; g.textAlign='center';
     g.fillStyle='#fff8e6'; g.fillRect(X+w/2-26,Y+h+2,52,16); g.fillStyle='#3b2a1a'; g.fillText(b.hab.nom,X+w/2,Y+h+14);
+  } else if(b.type==='musee'){
+    ombre(X+w/2,Y+h,w/2+4);
+    g.fillStyle='#e9e2d2'; g.fillRect(X+4,Y+20,w-8,h-26);
+    g.fillStyle='#d9cfba'; g.fillRect(X,Y+h-10,w,10); g.fillRect(X+4,Y+h-16,w-8,6);
+    g.fillStyle='#f6f1e4'; for(let i=0;i<4;i++) g.fillRect(X+14+i*(w-40)/3,Y+24,10,h-40);
+    g.fillStyle='#cfc4ab'; g.beginPath(); g.moveTo(X-4,Y+22); g.lineTo(X+w/2,Y-14); g.lineTo(X+w+4,Y+22); g.closePath(); g.fill();
+    g.fillStyle='#e9e2d2'; g.beginPath(); g.moveTo(X+14,Y+18); g.lineTo(X+w/2,Y-4); g.lineTo(X+w-14,Y+18); g.closePath(); g.fill();
+    g.fillStyle='#c9a24a'; g.beginPath(); g.arc(X+w/2,Y+10,5,0,7); g.fill();
+    g.fillStyle='#5b3a2a'; g.beginPath(); g.roundRect(X+w/2-11,Y+h-40,22,30,[11,11,0,0]); g.fill();
+    g.fillStyle=nuit>.25?'#ffd56b':'#9fd6ea'; g.fillRect(X+w/2-30,Y+h-38,10,16); g.fillRect(X+w/2+20,Y+h-38,10,16);
+    g.fillStyle='#fff8e6'; g.fillRect(X+w/2-30,Y+h+2,60,16); g.fillStyle='#3b2a1a'; g.font='700 12px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Musée',X+w/2,Y+h+14);
   } else if(b.type==='tente'){
     ombre(X+w/2,Y+h,w/2);
     g.fillStyle='#ff9b6a'; g.beginPath(); g.moveTo(X,Y+h); g.lineTo(X+w/2,Y+4); g.lineTo(X+w,Y+h); g.closePath(); g.fill();
@@ -349,6 +397,12 @@ function dAnimal(x,y,a,dir,pas){
   if(a.esp==='ecureuil'){ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+12,y-22,7,13,.4,0,7); g.fill(); }
   g.fillStyle=a.corps; g.beginPath(); g.ellipse(x,y-9+b*.3,9,9,0,0,7); g.fill();
   g.fillStyle=a.corps; g.fillRect(x-7,y-3,4,4+Math.max(0,b)); g.fillRect(x+3,y-3,4,4+Math.max(0,-b));
+  if(a.esp==='chouette'){ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x,y-16,12,15,0,0,7); g.fill();
+    [-1,1].forEach(d=>{ g.beginPath(); g.moveTo(x+d*4,y-29); g.lineTo(x+d*10,y-38); g.lineTo(x+d*11,y-26); g.fill(); });
+    g.fillStyle=a.visage; g.beginPath(); g.ellipse(x,y-20,9,8,0,0,7); g.fill();
+    [-1,1].forEach(d=>{ g.fillStyle='#fff'; g.beginPath(); g.arc(x+d*4,y-21,4,0,7); g.fill(); g.fillStyle='#2a1d14'; g.beginPath(); g.arc(x+d*4,y-21,2,0,7); g.fill(); });
+    g.fillStyle='#e8a33d'; g.beginPath(); g.moveTo(x-2,y-17); g.lineTo(x+2,y-17); g.lineTo(x,y-13); g.fill();
+    g.fillStyle='#3b2a1a'; g.fillRect(x-5,y-2,3,3); g.fillRect(x+2,y-2,3,3); return; }
   if(a.esp==='lapin'){ [-5,5].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+d,y-38,4,11,d*.04,0,7); g.fill(); g.fillStyle='#f6b7c3'; g.beginPath(); g.ellipse(x+d,y-37,2,7,0,0,7); g.fill(); }); }
   if(a.esp==='ecureuil'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-3,y-29); g.lineTo(x+d,y-37); g.lineTo(x+d+3,y-29); g.fill(); }); }
   g.fillStyle=a.esp==='grenouille'?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,10,0,7); g.fill();
@@ -395,15 +449,16 @@ function renduInterieur(t){
   for(let y=2;y<PH-1;y++) for(let x=0;x<PW;x++){ g.fillStyle=(y+(x>>1))%2?p.sol:p.sol2; g.fillRect(x*T,y*T,T,T); }
   g.strokeStyle='rgba(0,0,0,.06)'; g.lineWidth=1; for(let y=2;y<PH-1;y++){ g.beginPath(); g.moveTo(0,y*T); g.lineTo(RW,y*T); g.stroke(); }
   // porte et paillasson
-  g.fillStyle=p.sol; g.fillRect(5*T,(PH-1)*T,2*T,T*.6);
-  g.fillStyle='#c0603a'; g.beginPath(); g.roundRect(5*T+6,(PH-1)*T+2,2*T-12,15,5); g.fill();
-  g.fillStyle='#fff8e6'; g.font='700 11px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('sortie',6*T,(PH-1)*T+13);
+  g.fillStyle=p.sol; g.fillRect(PD*T,(PH-1)*T,2*T,T*.6);
+  g.fillStyle='#c0603a'; g.beginPath(); g.roundRect(PD*T+6,(PH-1)*T+2,2*T-12,15,5); g.fill();
+  g.fillStyle='#fff8e6'; g.font='700 11px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('sortie',(PD+1)*T,(PH-1)*T+13);
   // mur et motif
   g.fillStyle=p.mur; g.fillRect(0,0,RW,2*T);
   g.save(); g.beginPath(); g.rect(0,0,RW,2*T); g.clip();
   if(p.motif==='rayures') for(let x=0;x<RW;x+=24){ g.fillStyle=p.mur2; g.fillRect(x,0,12,2*T); }
   if(p.motif==='feuilles') for(let y=10;y<2*T;y+=22) for(let x=(y%44?8:20);x<RW;x+=26){ g.fillStyle=p.mur2; g.beginPath(); g.ellipse(x,y,3.5,6,.6,0,7); g.fill(); }
   if(p.motif==='nuages') for(let y=12;y<2*T;y+=28) for(let x=(y%56?10:28);x<RW;x+=44) nuage(g,x,y,6,p.mur2);
+  if(p.motif==='colonnes'){ for(let x=24;x<RW;x+=64){ g.fillStyle=p.mur2; g.fillRect(x,0,16,2*T); } g.fillStyle='#c9a24a'; g.fillRect(0,6,RW,4); }
   if(p.motif==='vagues'){ g.strokeStyle=p.mur2; g.lineWidth=3; for(let y=12;y<2*T;y+=16){ g.beginPath(); for(let x=0;x<=RW;x+=8) g.lineTo(x,y+Math.sin(x/12)*3); g.stroke(); } }
   g.restore();
   p.murs.forEach(m=>MURAL[m.t](g,m.x*T,m.y*T,m));
@@ -412,12 +467,13 @@ function renduInterieur(t){
   const liste=[], meubles=scene==='tente'?S.tente:p.meubles;
   meubles.filter(traversable).forEach(m=>scene==='tente'?dDeco(m):dMeublePiece(m));
   meubles.filter(m=>!traversable(m)).forEach(m=>liste.push({y:(m.y+dims(m)[1])*T-4,f:()=>scene==='tente'?dDeco(m):dMeublePiece(m)}));
+  if(scene==='musee') liste.push({y:PLUME.y,f:()=>{ dAnimal(PLUME.x,PLUME.y,PLUME,0,0); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText('Plume').width+14; g.fillStyle='#fff8e6'; g.fillRect(PLUME.x-w/2,PLUME.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText('Plume',PLUME.x,PLUME.y-49); }});
   const h=habs.find(x=>x.id===scene);
   if(h && h.dedans) liste.push({y:h.iy,f:()=>{ dAnimal(h.ix,h.iy,h,h.idir,h.ipas); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.ix-w/2,h.iy-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.ix,h.iy-49); }});
   liste.push({y:J.y,f:()=>dJoueur(J)});
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   // murs latéraux
-  g.strokeStyle=fonce(p.plinthe,.8); g.lineWidth=6; g.beginPath(); g.moveTo(0,(PH-1)*T); g.lineTo(0,0); g.lineTo(RW,0); g.lineTo(RW,(PH-1)*T); g.lineTo(7*T,(PH-1)*T); g.moveTo(5*T,(PH-1)*T); g.lineTo(0,(PH-1)*T); g.stroke();
+  g.strokeStyle=fonce(p.plinthe,.8); g.lineWidth=6; g.beginPath(); g.moveTo(0,(PH-1)*T); g.lineTo(0,0); g.lineTo(RW,0); g.lineTo(RW,(PH-1)*T); g.lineTo((PD+2)*T,(PH-1)*T); g.moveTo(PD*T,(PH-1)*T); g.lineTo(0,(PH-1)*T); g.stroke();
   g.restore();
   // nom de la pièce
   g.font='800 20px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(p.nom).width+32;
@@ -427,6 +483,9 @@ function renduInterieur(t){
 function dInsecte(b,t){
   const it=ITEMS[b.n], bat=Math.abs(Math.sin(t*14+b.ph));
   if(b.n==='Luciole'){ g.fillStyle='#fff27a'; g.beginPath(); g.arc(b.x,b.y,2.5,0,7); g.fill(); return; }
+  if(b.n==='Scarabée lunaire'){ g.fillStyle='#5fd4ff55'; g.beginPath(); g.arc(b.x,b.y,8,0,7); g.fill(); g.fillStyle=it.col; g.beginPath(); g.arc(b.x,b.y,4,0,7); g.fill(); return; }
+  if(b.n==='Grillon'){ g.fillStyle=it.col; g.beginPath(); g.ellipse(b.x,b.y,3,5,0,0,7); g.fill(); g.strokeStyle=it.col; g.lineWidth=1.5; g.beginPath(); g.moveTo(b.x-2,b.y+1); g.lineTo(b.x-6,b.y-3); g.moveTo(b.x+2,b.y+1); g.lineTo(b.x+6,b.y-3); g.stroke(); return; }
+  if(b.n==='Papillon arc-en-ciel'){ const c2=['#ff7aa2','#ffd34d','#7fd3ff','#9fe08a']; [[-1,0],[1,1]].forEach(([d,k])=>{ g.fillStyle=c2[(k+Math.floor(t*3))%4]; g.beginPath(); g.ellipse(b.x+d*4,b.y,7*bat+1,4.5,0,0,7); g.fill(); }); g.fillStyle='#3b2a1a'; g.fillRect(b.x-1,b.y-4,2,8); return; }
   g.fillStyle=it.col; g.strokeStyle='rgba(40,30,20,.4)'; g.lineWidth=1;
   if(b.n==='Coccinelle'){ g.beginPath(); g.arc(b.x,b.y,4,0,7); g.fill(); g.fillStyle='#222'; g.fillRect(b.x-.5,b.y-4,1,8); return; }
   const w=b.n==='Libellule'?9:6;
@@ -465,7 +524,7 @@ const bloque=(x,y)=>pleine(x-8,y-5)||pleine(x+8,y-5)||pleine(x-8,y+2)||pleine(x+
 function pleineInt(px,py,porte){
   const tx=Math.floor(px/T), ty=Math.floor(py/T);
   if(tx<0||tx>=PW||ty<2) return true;
-  if(ty>=PH-1) return !(porte && ty===PH-1 && (tx===5||tx===6));
+  if(ty>=PH-1) return !(porte && ty===PH-1 && (tx===PD||tx===PD+1));
   return meublesPiece().some(d=>couvre(d,tx,ty)&&!traversable(d));
 }
 const bloqueInt=(x,y,porte=true)=>pleineInt(x-8,y-5,porte)||pleineInt(x+8,y-5,porte)||pleineInt(x-8,y+2,porte)||pleineInt(x+8,y+2,porte);
@@ -478,9 +537,11 @@ const absent=h=>h.dedans || chezSoi(h);
 const fmtH=x=>Math.floor(x)+'h'+String(Math.round(x%1*60)).padStart(2,'0');
 const posIle=()=>scene==='ile'?[J.x,J.y]:[retour.x,retour.y];
 function entrer(id){
-  retour={x:J.x,y:J.y}; scene=id; peche=null; J.x=6*T; J.y=(PH-1)*T-8; J.dir=2;
+  const p=PIECES[id]; PW=p.w||12; PH=p.h||10; PD=Math.floor(PW/2)-1;
+  retour={x:J.x,y:J.y}; scene=id; peche=null; J.x=(PD+1)*T; J.y=(PH-1)*T-8; J.dir=2;
   const h=habs.find(x=>x.id===id);
   if(h){ h.dedans=true; h.ix=8.5*T; h.iy=5*T+20; h.icible=null; h.ipause=1.5; h.idir=0; h.ipas=0; toast(`${h.nom} : « Oh, de la visite ! Entre, entre ! »`); }
+  else if(id==='musee') toast('Plume : « Hou hou ! Bienvenue au musée de l\'île ! »');
   else toast(S.tente.length?'Ta tente, ton petit nid douillet.':'Ta tente est encore vide… Pépin vend des meubles !');
   bip(600,.06,'triangle'); bip(800,.08,'triangle');
 }
@@ -497,6 +558,7 @@ function ajouter(n,q=1){ S.sac[n]=(S.sac[n]||0)+q; if(ENCY.includes(n) && !S.enc
 function retirer(n,q=1){ S.sac[n]-=q; if(S.sac[n]<=0){ delete S.sac[n]; if(sel===n) sel=null; } majSac(); majQuetes(); sauver(); }
 
 function heure(){ const d=new Date(); return d.getHours()+d.getMinutes()/60; }
+function dansHeures([a,b]){ const x=heure(); return (x>=a&&x<b)||(x+24>=a&&x+24<b); }
 function obscurite(){ const h=heure(); return h<5||h>=21?.6 : h<7?.6*(7-h)/2 : h>=19?.6*(h-19)/2 : 0; }
 
 function nouvelleJournee(){
@@ -587,6 +649,8 @@ function agir(){
   if(Math.hypot(fx-porte[0],fy-porte[1])<44){ ouvrirBoutique(); return; }
   const tn=batiments.find(b=>b.type==='tente');
   if(Math.hypot(fx-(tn.x+1)*T,fy-(tn.y+2)*T)<30){ entrer('tente'); return; }
+  const mu=batiments.find(b=>b.type==='musee');
+  if(Math.hypot(fx-(mu.x+2)*T,fy-(mu.y+mu.h)*T)<32){ entrer('musee'); return; }
   for(const b of batiments) if(b.type==='maison' && Math.hypot(fx-(b.x+1.5)*T, fy-(b.y+b.h)*T)<30){
     const hb=habs.find(x=>x.id===b.hab.id), [a,z]=HORAIRES[hb.id];
     if(chezSoi(hb)) entrer(hb.id); else { toast(`Toc toc… ${hb.nom} n'est pas là. À la maison de ${fmtH(a)} à ${fmtH(z)}.`); bip(260,.08,'triangle'); }
@@ -594,7 +658,7 @@ function agir(){
   const gi=S.sol.findIndex(o=>Math.hypot(o.x-fx,o.y-fy)<22 || Math.hypot(o.x-J.x,o.y-(J.y-4))<18);
   if(gi>=0){ const o=S.sol.splice(gi,1)[0]; ajouter(o.n); toast('Tu as ramassé : '+o.n); bip(760); bip(1020,.06); return; }
   const bi=insectes.findIndex(b=>Math.hypot(b.x-fx,b.y-fy)<34);
-  if(bi>=0){ const b=insectes[bi]; const rare=ITEMS[b.n].p<3; if(alea()<(rare?.6:.85)){ insectes.splice(bi,1); ajouter(b.n); toast('Attrapé : '+b.n+' !'); bip(660); bip(990,.12); } else { b.vx*=3; b.vy=-60; toast('Raté… il s\'est envolé !'); bip(220); } return; }
+  if(bi>=0){ const b=insectes[bi]; const rare=ITEMS[b.n].p<3; if(alea()<(rare?.6:.85)){ insectes.splice(bi,1); ajouter(b.n); toast((ITEMS[b.n].rare?'Incroyable, une créature rare ! ':'')+'Attrapé : '+b.n+' !'); if(ITEMS[b.n].rare) bip(1560,.25); bip(660); bip(990,.12); } else { b.vx*=3; b.vy=-60; toast('Raté… il s\'est envolé !'); bip(220); } return; }
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T), k=id(tx,ty), o=objet[k];
   if(o && (o.k==='arbre'||o.k==='palmier')){
     const st=S.arbres[k]||{n:3};
@@ -621,10 +685,29 @@ function agir(){
     if(sel==='Graines'){ S.plantes.push({x:tx,y:ty,t:Date.now(),c:['#ff5a6b','#ffd34d','#ffffff','#ff8fb1','#b9a3ff'][Math.floor(alea()*5)]}); retirer('Graines'); toast('Graine plantée. Reviens dans quelques minutes !'); bip(520); return; }
   }
 }
+function parlerMusee(){
+  const dons=Object.keys(S.sac).filter(n=>ENCY.includes(n) && S.sac[n]>0 && !S.musee[n]);
+  const nb=ENCY.filter(n=>S.musee[n]).length, lignes=["Hou hou ! Je suis Plume, la conservatrice du musée."];
+  if(dons.length) lignes.push({t:`Oh ! Le musée n'a pas encore : ${dons.join(', ')}. Tu veux ${dons.length>1?'les':'le'} donner pour ${dons.length>1?'les ':'l\''}exposer ?`, choix:['Tout donner','Plus tard'], f:i=>{
+    if(i!==0) return ['Pas de souci, reviens quand tu veux !'];
+    dons.forEach(n=>{ S.musee[n]=1; retirer(n); }); bip(880); bip(1320,.15); majEncy(); sauver();
+    const total=ENCY.filter(n=>S.musee[n]).length;
+    return [`Merci ! C'est exposé dès maintenant. Le musée compte ${total} pièce${total>1?'s':''} sur ${ENCY.length}.`]; }});
+  else lignes.push(nb?`Le musée expose ${nb} pièce${nb>1?'s':''} sur ${ENCY.length}. Reviens quand tu auras trouvé une nouvelle créature !`:'Le musée est encore vide… Apporte-moi des poissons, des insectes ou des trésors de la mer !');
+  ouvrirDialogue('Plume', lignes, PLUME);
+}
 function agirInterieur(){
   const [fx,fy]=devant(), h=habs.find(x=>x.id===scene);
+  if(scene==='musee'){
+    if(Math.hypot(PLUME.x-fx,PLUME.y-fy)<28 || Math.hypot(PLUME.x-J.x,PLUME.y-J.y)<34){ parlerMusee(); return; }
+    if(fy>(PH-1)*T-6 && fx>PD*T && fx<(PD+2)*T){ sortir(); return; }
+    const v=PIECES.musee.meubles.find(d=>d.t==='vitrine' && couvre(d,Math.floor(fx/T),Math.floor(fy/T)));
+    if(v) toast(S.musee[v.o.n]?`${v.o.n} · ${{poisson:'poisson',insecte:'insecte',mer:'trésor de la mer'}[v.o.cat]}, vaut ${ITEMS[v.o.n].v} écus chez Pépin`:'Une vitrine vide… une créature reste à découvrir.');
+    else if(sel) toast('Garde tes meubles pour ta tente !');
+    return;
+  }
   if(h && h.dedans && (Math.hypot(h.ix-fx,h.iy-fy)<26 || Math.hypot(h.ix-J.x,h.iy-J.y)<30)){ h.idir=[2,3,0,1][J.dir]; parler(h); return; }
-  if(fy>(PH-1)*T-6 && fx>5*T && fx<7*T){ sortir(); return; }
+  if(fy>(PH-1)*T-6 && fx>PD*T && fx<(PD+2)*T){ sortir(); return; }
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T);
   if(scene==='tente'){
     const di=objetSous(S.tente,tx,ty);
@@ -632,7 +715,7 @@ function agirInterieur(){
     if(sel && ITEMS[sel].c==='deco'){
       const n=sel, e=emplacement(n,tx,ty);
       let ok=!chevauche(e,n,S.tente);
-      for(let y=e.y;y<e.y+e.h;y++) for(let x=e.x;x<e.x+e.w;x++) if(x<0||x>=PW||y<2||y>=PH-1||(y===PH-2&&(x===5||x===6))) ok=false;
+      for(let y=e.y;y<e.y+e.h;y++) for(let x=e.x;x<e.x+e.w;x++) if(x<0||x>=PW||y<2||y>=PH-1||(y===PH-2&&(x===PD||x===PD+1))) ok=false;
       if(ok){ S.tente.push({...e,n}); retirer(n); toast(n+' installé(e) !'); bip(620); } else { toast('Pas assez de place ici.'); bip(220); }
       return; }
     if(sel==='Graines') toast('Les graines, ça se plante dehors !');
@@ -649,7 +732,7 @@ function attraperPoisson(){
   const h=heure(), liste=Object.keys(ITEMS).filter(n=>{ const it=ITEMS[n]; if(it.hab!==peche.hab) return false; const [a,b]=it.h; return (h>=a&&h<b)||(h+24>=a&&h+24<b); });
   let tot=liste.reduce((s,n)=>s+ITEMS[n].p,0), r=alea()*tot, n=liste[0];
   for(const m of liste){ r-=ITEMS[m].p; if(r<=0){ n=m; break; } }
-  peche=null; ajouter(n); toast(`Tu as pêché : ${n} !`); bip(660); bip(880,.1); bip(1320,.2);
+  peche=null; ajouter(n); toast((ITEMS[n].rare?'Incroyable, un poisson rare ! ':'')+`Tu as pêché : ${n} !`); if(ITEMS[n].rare) bip(1560,.25); bip(660); bip(880,.1); bip(1320,.2);
 }
 
 // ---------- Mise à jour ----------
@@ -700,7 +783,7 @@ function maj(dt,t){
   insectes=insectes.filter(b=>{ b.t+=dt; b.x+=b.vx*dt; b.y+=b.vy*dt+Math.sin(b.t*3+b.ph)*.4; if(alea()<.02){ b.vx=(alea()-.5)*60; b.vy=(alea()-.5)*40; }
     return Math.hypot(b.x-J.x,b.y-J.y)<700 && (ITEMS[b.n].nuit?nuit:!nuit) && b.t<90; });
   if(insectes.length<6 && alea()<dt*.6){
-    const cand=Object.keys(ITEMS).filter(n=>ITEMS[n].c==='insecte' && (nuit?ITEMS[n].nuit:ITEMS[n].jour));
+    const cand=Object.keys(ITEMS).filter(n=>ITEMS[n].c==='insecte' && (nuit?ITEMS[n].nuit:ITEMS[n].jour) && (!ITEMS[n].h || dansHeures(ITEMS[n].h)));
     let tot=cand.reduce((s,n)=>s+ITEMS[n].p,0), r=alea()*tot, n=cand[0]; for(const m of cand){ r-=ITEMS[m].p; if(r<=0){n=m;break;} }
     for(let e=0;e<20;e++){ const x=J.x+(alea()-.5)*800, y=J.y+(alea()-.5)*500, k=id(Math.floor(x/T),Math.floor(y/T));
       const pres=ITEMS[n].mare?sol[k]===3||sol[k+1]===3||sol[k-1]===3:sol[k]===2;
@@ -764,9 +847,9 @@ function rendu(t){
     gl.globalCompositeOperation='destination-out';
     const trou=(x,y,r,f=1)=>{ const gr=gl.createRadialGradient(x-cx,y-cy,0,x-cx,y-cy,r); gr.addColorStop(0,`rgba(0,0,0,${f})`); gr.addColorStop(1,'rgba(0,0,0,0)'); gl.fillStyle=gr; gl.beginPath(); gl.arc(x-cx,y-cy,r,0,7); gl.fill(); };
     trou(J.x,J.y-16,110,.75);
-    batiments.forEach(b=>{ if(b.type==='maison'){ trou(b.x*T+22,b.y*T+33,60,.8); trou((b.x+b.w)*T-22,b.y*T+33,60,.8); } if(b.type==='boutique') trou((b.x+2)*T,(b.y+1)*T,120,.7); });
+    batiments.forEach(b=>{ if(b.type==='musee'){ trou((b.x+1.4)*T,(b.y+2.2)*T,50,.8); trou((b.x+2.6)*T,(b.y+2.2)*T,50,.8); } if(b.type==='maison'){ trou(b.x*T+22,b.y*T+33,60,.8); trou((b.x+b.w)*T-22,b.y*T+33,60,.8); } if(b.type==='boutique') trou((b.x+2)*T,(b.y+1)*T,120,.7); });
     S.deco.forEach(d=>{ if(d.n==='Lanterne') trou(d.x*T+16,d.y*T+4,140,.95); if(d.n==='Lampe') trou(d.x*T+16,d.y*T-12,90,.85); });
-    insectes.forEach(b=>{ if(b.n==='Luciole') trou(b.x,b.y,26,.9); });
+    insectes.forEach(b=>{ if(b.n==='Luciole') trou(b.x,b.y,26,.9); if(b.n==='Scarabée lunaire') trou(b.x,b.y,34,.9); });
     g.drawImage(lumiere,0,0,VW,VH);
     // étoiles
     g.fillStyle=`rgba(255,255,230,${nuit})`; for(let i=0;i<30;i++){ const x=(i*233)%VW, y=(i*97)%VH; if(sol[id(Math.floor((x+cx)/T),Math.floor((y+cy)/T))]===0 && Math.sin(s*2+i)>.2) g.fillRect(x,y,2,2); }
@@ -775,7 +858,8 @@ function rendu(t){
 }
 function dessinerMessages(){
   const now=performance.now(); messages=messages.filter(m=>m.fin>now).slice(-3);
-  messages.forEach((m,i)=>{ g.font='700 17px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(m.t).width+30, y=24+i*38;
+  const bas=(dialogue||fenOuverte())?VH*.5:VH-48;     // au-dessus de la bulle de dialogue quand elle est ouverte
+  messages.forEach((m,i)=>{ g.font='700 17px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(m.t).width+30, y=bas-(messages.length-1-i)*38;
     g.fillStyle='rgba(255,248,230,.95)'; g.beginPath(); g.roundRect(VW/2-w/2,y,w,30,15); g.fill(); g.fillStyle='#3b2a1a'; g.fillText(m.t,VW/2,y+21); });
 }
 
@@ -809,10 +893,11 @@ function majPastille(){ const n=HABITANTS.filter(h=>{ const q=S.quetes[h.id]; re
   const p=document.getElementById('pastille-q'); p.textContent=n; p.style.display=n?'grid':'none'; }
 function majEncy(){
   const n=ENCY.filter(x=>S.ency[x]).length;
-  document.getElementById('ency-compte').textContent=`${n}/${ENCY.length}`;
+  const nm=ENCY.filter(x=>S.musee[x]).length;
+  document.getElementById('ency-compte').textContent=`${n}/${ENCY.length} · ${nm} au musée`;
   document.getElementById('ency-barre').style.width=(n/ENCY.length*100)+'%';
   const el=document.getElementById('ency');
-  el.innerHTML=['poisson','insecte','mer'].map(c=>`<b style="grid-column:1/-1;margin-top:6px">${{poisson:'Poissons',insecte:'Insectes',mer:'Trésors de la mer'}[c]}</b>`+ENCY.filter(x=>ITEMS[x].c===c).map(x=>`<span class="${S.ency[x]?'':'non'}"><canvas width="56" height="56" data-i="${x}" style="width:28px;height:28px"></canvas>${S.ency[x]?x:'???'}</span>`).join('')).join('');
+  el.innerHTML=['poisson','insecte','mer'].map(c=>`<b style="grid-column:1/-1;margin-top:6px">${{poisson:'Poissons',insecte:'Insectes',mer:'Trésors de la mer'}[c]}</b>`+ENCY.filter(x=>ITEMS[x].c===c).map(x=>`<span class="${S.ency[x]?'':'non'}"><canvas width="56" height="56" data-i="${x}" style="width:28px;height:28px"></canvas>${S.ency[x]?x+(S.musee[x]?' <small style="opacity:.6">· musée</small>':''):'???'}</span>`).join('')).join('');
   el.querySelectorAll('canvas').forEach(c=>{ const x=c.getContext('2d'); x.scale(1.75,1.75); if(S.ency[c.dataset.i]) icone(x,c.dataset.i,0,0,32); else { x.fillStyle='#e6cf93'; x.beginPath(); x.arc(16,16,10,0,7); x.fill(); } });
 }
 function majHud(){
