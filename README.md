@@ -13,7 +13,9 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Pêche** en mer ou dans la mare : il faut réagir dès que le « ! » apparaît. Certains poissons ne sortent qu'à certaines heures.
 - **Insectes** : papillons, coccinelles et libellules le jour, lucioles la nuit.
 - **Habitants** : Moka la hérissonne, Brioche la lapine et Gaston la grenouille confient chaque jour une petite demande. Après trois services rendus, ils offrent un cadeau.
-- **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne ou un banc, puis les planter ou les poser sur l'île.
+- **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne, un banc ou des meubles (lit, chaise, table, armoire, étagère, fauteuil, lampe, tapis), puis les planter ou les poser.
+- **Ta tente** : on y entre par la porte. Vide au départ, elle se meuble et se décore librement.
+- **Maisons des habitants** : chacun ouvre sa porte à certaines heures (Moka 11h00–12h30, Brioche 15h00–16h00, Gaston 17h00–18h30). Chaque intérieur a son thème : salon de thé cosy chez Moka, cœurs et nuages chez Brioche, pêche et aquarium chez Gaston. On peut s'y promener et parler à l'habitant, mais pas toucher à sa déco.
 - **Encyclopédie** de 17 poissons, insectes et trésors de la mer.
 - **Jour et nuit** synchronisés avec l'heure réelle : les fenêtres et les lanternes s'allument le soir.
 - **Sauvegarde automatique** dans le navigateur.
@@ -26,12 +28,13 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 | Se déplacer | Flèches, ZQSD ou WASD |
 | Courir | Maj |
 | Agir (secouer, pêcher, parler, ramasser, attraper) | Espace ou E |
+| Entrer dans la tente ou une maison | Espace ou E face à la porte |
 | Sac | I |
 | Demandes des habitants | O |
 | Encyclopédie | P |
 | Fermer une fenêtre | Échap |
 
-Pour planter ou décorer : choisir des graines ou un objet dans le sac, puis agir sur l'herbe.
+Pour planter ou décorer : choisir des graines ou un meuble dans le sac, puis agir sur le sol (dehors ou dans la tente). Agir sur un objet posé, les mains vides, le remet dans le sac.
 
 ## Technologies
 
