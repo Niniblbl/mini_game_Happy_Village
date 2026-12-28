@@ -20,7 +20,10 @@ const ITEMS = {
   'Scarabée lunaire':{v:1300,c:'insecte',col:'#5fd4ff',nuit:1,p:1.2,h:[22,28],rare:1}, 'Papillon arc-en-ciel':{v:1500,c:'insecte',col:'#ff7aa2',jour:1,p:1.2,h:[12,14],rare:1},
   'Graines':{v:20,c:'graine',col:'#b5874a',prix:80}, 'Lanterne':{v:300,c:'deco',col:'#ffcf5a',prix:600},
   'Banc':{v:200,c:'deco',col:'#a06a3b',prix:400}, 'Théière':{v:500,c:'deco',col:'#7bb6a4'},
-  'Plante en pot':{v:500,c:'deco',col:'#4f9a4a'}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},
+  'Plante en pot':{v:500,c:'deco',col:'#4f9a4a'},
+  // Fleurs cueillies dans le jardin : on les pose en vase (dehors ou dans la tente) ou on les offre aux habitants
+  'Fleur rouge':{v:60,c:'deco',col:'#ff5a6b',fleur:1}, 'Fleur jaune':{v:60,c:'deco',col:'#ffd34d',fleur:1}, 'Fleur blanche':{v:60,c:'deco',col:'#ffffff',fleur:1},
+  'Fleur rose':{v:60,c:'deco',col:'#ff8fb1',fleur:1}, 'Fleur violette':{v:60,c:'deco',col:'#b9a3ff',fleur:1}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},
   // Meubles (m = dessin utilisé, ns = on peut marcher dessus)
   'Lit':{v:600,c:'deco',m:'lit',col:'#7fb6d9',prix:1200}, 'Chaise':{v:150,c:'deco',m:'chaise',col:'#c48a52',prix:300},
   'Armoire':{v:450,c:'deco',m:'armoire',col:'#b07b4f',prix:900}, 'Table':{v:250,c:'deco',m:'table',col:'#d1a06a',prix:500},
@@ -33,13 +36,13 @@ const FOOT = {'Lit':[2,2],'Table':[2,1],'Tapis':[2,2],'Armoire':[2,1],'Étagère
 const HORAIRES = {moka:[11,12.5], brioche:[15,16], gaston:[17,18.5]};
 const ENCY = Object.keys(ITEMS).filter(n=>['poisson','insecte','mer'].includes(ITEMS[n].c));
 const HABITANTS = [
-  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[15,9],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',cadeauTxt:'ma théière',
+  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[15,9],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',cadeauTxt:'ma théière',fleur:'Fleur jaune',fleurTxt:'les fleurs jaunes',
    lignes:["Oh, bonjour ! Je viens de préparer du thé à la camomille.","Les journées passent si doucement ici… j'adore ça.","Tu sais que les hérissons ronflent ? Moi, jamais. Enfin… je crois."],
    nuit:["Tu ne dors pas ? Moi non plus. J'aime écouter les vagues."]},
-  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[27,8],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',cadeauTxt:'ma plante en pot',
+  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[27,8],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',cadeauTxt:'ma plante en pot',fleur:'Fleur rose',fleurTxt:'les fleurs roses',
    lignes:["Coucou ! Tu as vu ? Les papillons sont de sortie !","Je m'entraîne pour faire le tour de l'île en courant. Hop hop !","Un jour, j'aurai le plus beau jardin de l'île. Tu verras !"],
    nuit:["Chut… les lucioles sont sorties. C'est magique, non ?"]},
-  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[31,19],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',cadeauTxt:'mon nénuphar en pot',
+  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[31,19],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',cadeauTxt:'mon nénuphar en pot',fleur:'Fleur blanche',fleurTxt:'les fleurs blanches',
    lignes:["Croâ… la mare est bien calme aujourd'hui.","Un jour, je pêcherai le brochet géant. Un jour…","Il paraît que les raies sortent en fin de journée. Croâ !"],
    nuit:["La nuit, les poissons-chats viennent près du bord. Croâ…"]}
 ];
@@ -118,7 +121,7 @@ for(let n=0;n<90;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(
 // ---------- État du joueur ----------
 let S;
 const SAUV='ile-des-pommiers-v1';
-const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, garderobe:{'Pull corail':1,'Pantalon bleu':1,'Chapeau de paille':1}, tenue:{genre:'f',haut:'Pull corail',bas:'Pantalon bleu',chapeau:'Chapeau de paille'}, annonces:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
+const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, garderobe:{'Pull corail':1,'Pantalon bleu':1,'Chapeau de paille':1}, tenue:{genre:'f',haut:'Pull corail',bas:'Pantalon bleu',chapeau:'Chapeau de paille'}, annonces:{}, fleurJour:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
 const aujourdhui = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
 // ---------- Canvas ----------
@@ -195,6 +198,10 @@ function icone(c,n,x,y,s){
   else if(n==='Lanterne'){ c.fillStyle='#5b4a3a'; c.fillRect(14,3,4,4); c.fillStyle=col; c.fillRect(9,8,14,16); c.strokeRect(9,8,14,16); c.fillStyle='#5b4a3a'; c.fillRect(7,24,18,4); }
   else if(n==='Banc'){ c.fillStyle=col; c.fillRect(3,12,26,6); c.fillRect(3,20,26,4); c.fillStyle='#5b3a22'; c.fillRect(5,24,3,6); c.fillRect(24,24,3,6); }
   else if(n==='Théière'){ rond(15,19,9,col); c.fillStyle=col; c.fillRect(23,14,7,3); c.fillRect(12,8,6,3); c.strokeStyle='#5c8f81'; c.beginPath(); c.arc(5,19,4,1.6,4.7); c.stroke(); }
+  else if(it.fleur){ c.strokeStyle='#4f9a3a'; c.lineWidth=2; c.beginPath(); c.moveTo(16,22); c.lineTo(16,10); c.moveTo(16,18); c.lineTo(10,13); c.moveTo(16,17); c.lineTo(22,12); c.stroke();
+    c.fillStyle='#5cae45'; c.beginPath(); c.ellipse(12,17,3,1.6,-.6,0,7); c.fill();
+    [[16,8,4.2],[10,12,3.2],[22,11,3.2]].forEach(([a,b,r])=>{ c.fillStyle=col; for(let k=0;k<5;k++){ const an=k*1.256; c.beginPath(); c.arc(a+Math.cos(an)*r*.8,b+Math.sin(an)*r*.8,r*.6,0,7); c.fill(); } c.fillStyle='#ffcf33'; c.beginPath(); c.arc(a,b,r*.4,0,7); c.fill(); });
+    c.strokeStyle='rgba(60,40,20,.55)'; c.lineWidth=2; c.fillStyle='#8fc7dd'; c.beginPath(); c.moveTo(11,21); c.lineTo(21,21); c.lineTo(19,30); c.lineTo(13,30); c.closePath(); c.fill(); c.stroke(); }
   else if(n==='Plante en pot'){ c.fillStyle='#c46a3c'; c.fillRect(9,19,14,10); c.fillStyle=col; [[16,9],[11,13],[21,13],[16,15]].forEach(([a,b])=>{c.beginPath();c.ellipse(a,b,4,6,0,0,7);c.fill();}); }
   else if(it.m){ const [fw,fh]=FOOT[n]||[1,1], k=26/(Math.max(fw,fh*1.4)*T); c.translate(16-fw*T*k/2, 30-fh*T*k); c.scale(k,k); MEUBLE[it.m](c,0,0,fw*T,fh*T,col,{}); }
   else if(n==='Nénuphar en pot'){ c.fillStyle='#7aa7c7'; c.fillRect(7,18,18,10); c.fillStyle=col; c.beginPath(); c.arc(16,15,8,0,6); c.lineTo(16,15); c.fill(); c.fillStyle='#ff9fc0'; c.beginPath(); c.arc(16,13,3,0,7); c.fill(); }
@@ -630,16 +637,27 @@ function parler(h){
     if((S.sac[q.n]||0)>=q.k){
       lignes.push({t:`Oh ! Tu as ${q.k} × ${q.n} ? C'est exactement ce qu'il me fallait !`, choix:['Les donner','Pas encore'], f:i=>{
         if(i!==0) return ['D\'accord, prends ton temps !'];
-        retirer(q.n,q.k); const r=recompense(q); S.ecus+=r; q.fait=true; S.amitie[h.id]=(S.amitie[h.id]||0)+1; bip(880); bip(1320,.15);
+        retirer(q.n,q.k); const r=recompense(q); S.ecus+=r; q.fait=true; bip(880); bip(1320,.15);
         const suite=[`Merci mille fois ! Tiens, ${r} écus pour toi.`];
-        if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ${h.cadeauTxt} !`); }
-        if(S.amitie[h.id]>=3 && !S.annonces.atelier){ S.annonces.atelier=1; suite.push('Oh, et tu sais quoi ? Laine ouvre enfin son atelier de couture, à l\'ouest du musée. Va y faire un tour !'); }
-        const chap=Object.keys(VETEMENTS).find(n=>VETEMENTS[n].ami===h.id);
-        if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${VETEMENTS[chap].art}. Passe le chercher à l'atelier !`); }
-        majQuetes(); majHud(); sauver(); return suite; }});
+        gagnerAmitie(h,1,suite); majHud(); return suite; }});
     } else lignes.push(`Dis, tu pourrais m'apporter ${q.k} × ${q.n} ? Je te donnerai ${recompense(q)} écus.`);
   } else lignes.push('Merci encore pour tout à l\'heure. Reviens demain, j\'aurai peut-être besoin de toi !');
+  // une fleur par jour et par habitant fait un peu monter l'amitié (un peu plus si c'est sa couleur préférée)
+  const fl=(sel&&ITEMS[sel]&&ITEMS[sel].fleur)?sel:Object.keys(S.sac).find(n=>ITEMS[n]&&ITEMS[n].fleur&&S.sac[n]>0);
+  if(fl && S.fleurJour[h.id]!==aujourdhui()) lignes.push({t:`Oh, une ${fl.toLowerCase()} ! C'est pour moi ?`, choix:['L\'offrir','La garder'], f:i=>{
+    if(i!==0) return ['D\'accord, elle est très jolie quand même !'];
+    retirer(fl); S.fleurJour[h.id]=aujourdhui(); const fav=fl===h.fleur; bip(990); bip(1320,.12);
+    const suite=[fav?`Ma couleur préférée ! Merci, ça me touche beaucoup !`:'Merci, elle est jolie ! Je vais la mettre dans un vase.'];
+    gagnerAmitie(h,fav?.5:.25,suite); return suite; }});
   ouvrirDialogue(h.nom, lignes, h);
+}
+function gagnerAmitie(h,n,suite){
+  S.amitie[h.id]=Math.round(((S.amitie[h.id]||0)+n)*100)/100;
+  if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ${h.cadeauTxt} !`); }
+  if(S.amitie[h.id]>=3 && !S.annonces.atelier){ S.annonces.atelier=1; suite.push('Oh, et tu sais quoi ? Laine ouvre enfin son atelier de couture, à l\'ouest du musée. Va y faire un tour !'); }
+  const chap=Object.keys(VETEMENTS).find(v=>VETEMENTS[v].ami===h.id);
+  if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${VETEMENTS[chap].art}. Passe le chercher à l'atelier !`); }
+  majQuetes(); sauver();
 }
 
 function ouvrirDialogue(nom, lignes, qui){ dialogue={nom, lignes:[...lignes], qui}; montrerLigne(); }
@@ -774,7 +792,9 @@ function agir(){
   const di=objetSous(S.deco,tx,ty);
   if(di>=0 && !sel){ const d=S.deco.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
   const pi=S.plantes.findIndex(p=>p.x===tx&&p.y===ty);
-  if(pi>=0){ toast(Date.now()-S.plantes[pi].t>120000?'Une jolie fleur, bien épanouie.':'Elle pousse… patience !'); return; }
+  if(pi>=0){ const p=S.plantes[pi];
+    if(Date.now()-p.t<120000){ toast('Elle pousse… patience !'); return; }
+    const n=FLEUR_DE[p.c]||'Fleur rose'; S.plantes.splice(pi,1); ajouter(n); toast(`Tu as cueilli une ${n.toLowerCase()} !`); toast('Pose-la en vase ou offre-la à un habitant.'); bip(880,.06); bip(1180,.08); return; }
   if(sol[k]===0||sol[k]===3){ commencerPeche(fx,fy,sol[k]===0?'mer':'mare'); return; }
   if(sel && ITEMS[sel].c==='deco'){
     const n=sel, e=emplacement(n,tx,ty);
@@ -843,6 +863,7 @@ function caseslibresAutour(tx,ty){
     if(x<0||y<0||x>=W||y>=H) return false; const k=id(x,y);
     return (sol[k]===1||sol[k]===2) && !objet[k] && !bati[k] && !S.deco.some(d=>couvre(d,x,y)&&!traversable(d)); });
 }
+const FLEUR_DE={'#ff5a6b':'Fleur rouge','#ffd34d':'Fleur jaune','#ffffff':'Fleur blanche','#ff8fb1':'Fleur rose','#b9a3ff':'Fleur violette'};
 let secousse=0, arbreSecoue=-1;
 
 function commencerPeche(x,y,hab){ peche={phase:'attente', x, y, hab, t:performance.now()+1500+alea()*3500}; toast('Tu lances ta ligne… attends que ça morde !'); bip(300,.12,'triangle'); }
@@ -1004,7 +1025,7 @@ function majQuetes(){
     const pret=q && !q.fait && (S.sac[q.n]||0)>=q.k;
     const txt=!q?'…':q.fait?'Merci ! À demain.':`${q.k} × ${q.n} (${Math.min(S.sac[q.n]||0,q.k)}/${q.k})`+(pret?` <span class="pret">· prêt, va ${h.id==='gaston'?'le':'la'} voir !</span>`:'');
     const [ha,hz]=HORAIRES[h.id], ici=chezSoi(h);
-    return `<div class="quete"><span><b>${h.nom}</b> · ${q&&q.fait?'demande remplie':'récompense '+(q?recompense(q):0)+' écus'}<br>${txt}<br><small>À la maison de ${fmtH(ha)} à ${fmtH(hz)}${ici?' · <span class="pret">chez '+(h.id==='gaston'?'lui':'elle')+' en ce moment</span>':''}</small></span><span class="coeurs" aria-label="amitié ${a}">${'♥'.repeat(Math.min(a,5))}${'♡'.repeat(Math.max(0,5-a))}</span></div>`; }).join('');
+    return `<div class="quete"><span><b>${h.nom}</b> · ${q&&q.fait?'demande remplie':'récompense '+(q?recompense(q):0)+' écus'}<br>${txt}<br><small>À la maison de ${fmtH(ha)} à ${fmtH(hz)}${ici?' · <span class="pret">chez '+(h.id==='gaston'?'lui':'elle')+' en ce moment</span>':''}<br>Adore ${h.fleurTxt}${S.fleurJour[h.id]===aujourdhui()?' · fleur offerte aujourd\'hui':''}</small></span><span class="coeurs" aria-label="amitié ${String(Math.min(a,5)).replace('.',',')} sur 5">${'♥'.repeat(Math.min(Math.floor(a),5))}${'♡'.repeat(Math.max(0,5-Math.floor(a)))}${a<5?`<span class="jauge"><i style="width:${Math.round(a%1*100)}%"></i></span>`:''}</span></div>`; }).join('');
   majPastille();
 }
 function majPastille(){ const n=HABITANTS.filter(h=>{ const q=S.quetes[h.id]; return q && !q.fait && (S.sac[q.n]||0)>=q.k; }).length;

@@ -79,7 +79,9 @@ canvas#jeu{display:block;width:100vw;height:100vh;height:100dvh;touch-action:non
 #nom-objet{min-height:1.5em;font-size:15px;margin-top:8px}
 .quete{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f0dca8;font-size:16px}
 .quete:last-child{border:0}
-.coeurs{color:var(--corail);white-space:nowrap;font-size:18px}
+.coeurs{color:var(--corail);white-space:nowrap;font-size:18px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.jauge{display:block;width:100%;height:6px;border-radius:3px;background:#f3e1aa;overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--corail);border-radius:3px}
 .pret{color:#127a86;font-weight:800}
 .ency{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 12px;font-size:15px;margin-top:10px}
 .ency span{display:flex;align-items:center;gap:6px}
