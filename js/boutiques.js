@@ -70,3 +70,4 @@ document.querySelectorAll('.pop .ferme').forEach(b=>b.onclick=fermerPops);
 document.getElementById('b-sac').onclick=()=>ouvrirPop('sac');
 document.getElementById('b-quetes').onclick=()=>ouvrirPop('quetes');
 document.getElementById('b-ency').onclick=()=>ouvrirPop('ency');
+document.getElementById('b-succes').onclick=()=>ouvrirPop('succes');

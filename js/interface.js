@@ -37,7 +37,7 @@ function majEncy(){
 let meteoVue=null;
 function majHud(){
   document.getElementById('h-ecus').textContent=S.ecus;
-  const d=new Date(); document.getElementById('h-heure').textContent=d.toLocaleDateString('fr-FR',{weekday:'long'})+' · '+fmtHeure(heure()); dessinerHorloge();
+  const d=new Date(); document.getElementById('h-heure').textContent=d.toLocaleDateString('fr-FR',{weekday:matchMedia('(max-width:400px)').matches?'short':'long'})+' · '+fmtHeure(heure()); dessinerHorloge();
   // saison et météo (on redessine le sol si la saison a changé)
   const m=meteo(); if(saisonFond && saisonFond!==saison()){ dessinerFond(); majBonhomme(); }
   document.getElementById('h-meteo-txt').textContent=NOMS_SAISON[saison()]+' · '+NOMS_METEO[m]; iconeMeteo(document.getElementById('ic-meteo').getContext('2d'),m);
