@@ -69,5 +69,7 @@ python -m http.server
 puis aller sur http://localhost:8000.
 
 ## Améliorations futures
+
 Ajout d'une plus grande variété d'objets
+
 Ajout d'actions plus variées (nage, assoiement...)
