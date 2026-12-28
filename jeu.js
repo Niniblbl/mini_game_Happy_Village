@@ -450,8 +450,10 @@ function dAnimal(x,y,a,dir,pas){
 }
 function dJoueur(p,tn=S.tenue,c=g){
   const x=p.x, y=p.y, b=p.bouge?Math.sin(p.pas)*2:0, vh=VETEMENTS[tn.haut]||VETEMENTS['Pull corail'], vb=VETEMENTS[tn.bas]||VETEMENTS['Pantalon bleu'];
-  c.fillStyle='rgba(20,40,20,.22)'; c.beginPath(); c.ellipse(x,y,11,4.4,0,0,7); c.fill();
-  c.fillStyle=vb.col; c.fillRect(x-7,y-6,5,6+Math.max(0,b)); c.fillRect(x+2,y-6,5,6+Math.max(0,-b));
+  if(!p.assis){ c.fillStyle='rgba(20,40,20,.22)'; c.beginPath(); c.ellipse(x,y,11,4.4,0,0,7); c.fill(); }
+  c.fillStyle=vb.col;
+  if(p.assis){ c.fillRect(x-8,y-7,16,5); c.fillRect(x-7,y-3,5,7); c.fillRect(x+2,y-3,5,7); c.fillStyle='#5b3a24'; c.fillRect(x-7,y+3,5,2); c.fillRect(x+2,y+3,5,2); }   // genoux pliés, pieds qui pendent
+  else { c.fillRect(x-7,y-6,5,6+Math.max(0,b)); c.fillRect(x+2,y-6,5,6+Math.max(0,-b)); }
   c.fillStyle=vh.col; c.beginPath(); c.ellipse(x,y-12,10,9,0,0,7); c.fill();
   c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(x-8,y-7,16,2.5);                  // côtes du pull
   const fille=tn.genre!=='m', cheveux='#5b3a24';
@@ -522,14 +524,11 @@ function renduInterieur(t){
   if(scene==='musee') liste.push({y:PLUME.y,f:()=>{ dAnimal(PLUME.x,PLUME.y,PLUME,0,0); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText('Plume').width+14; g.fillStyle='#fff8e6'; g.fillRect(PLUME.x-w/2,PLUME.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText('Plume',PLUME.x,PLUME.y-49); }});
   const h=habs.find(x=>x.id===scene);
   if(h && h.dedans) liste.push({y:h.iy,f:()=>{ dAnimal(h.ix,h.iy,h,h.idir,h.ipas); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.ix-w/2,h.iy-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.ix,h.iy-49); }});
-  liste.push({y:J.y,f:()=>dJoueur(J)});
+  liste.push(J.pose?{y:J.pose.cle,f:dPose}:{y:J.y,f:()=>dJoueur(J)});
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   // murs latéraux
   g.strokeStyle=fonce(p.plinthe,.8); g.lineWidth=6; g.beginPath(); g.moveTo(0,(PH-1)*T); g.lineTo(0,0); g.lineTo(RW,0); g.lineTo(RW,(PH-1)*T); g.lineTo((PD+2)*T,(PH-1)*T); g.moveTo(PD*T,(PH-1)*T); g.lineTo(0,(PH-1)*T); g.stroke();
-  // aide au-dessus de la tête quand on regarde l'armoire
-  if(!fenOuverte() && !dialogue && armoireDevant()>=0){ const txt='E : se changer'; g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center';
-    const w=g.measureText(txt).width+18, bx=Math.max(w/2+4,Math.min(RW-w/2-4,J.x)), by=J.y-58;
-    g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(bx-w/2,by-16,w,22,11); g.fill(); g.strokeStyle='#e9c26e'; g.lineWidth=2; g.stroke(); g.fillStyle='#3b2a1a'; g.fillText(txt,bx,by); }
+  dAide(RW);
   g.restore();
   // nom de la pièce
   g.font='800 20px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(p.nom).width+32;
@@ -592,7 +591,7 @@ const chezSoi=h=>{ const [a,b]=HORAIRES[h.id], x=heure(); return x>=a && x<b; };
 const absent=h=>h.dedans || chezSoi(h);
 const fmtH=x=>Math.floor(x)+'h'+String(Math.round(x%1*60)).padStart(2,'0');
 const posIle=()=>scene==='ile'?[J.x,J.y]:[retour.x,retour.y];
-function entrer(id){
+function entrer(id){ J.pose=null;
   const p=PIECES[id]; PW=p.w||12; PH=p.h||10; PD=Math.floor(PW/2)-1;
   retour={x:J.x,y:J.y}; scene=id; peche=null; J.x=(PD+1)*T; J.y=(PH-1)*T-8; J.dir=2;
   const h=habs.find(x=>x.id===id);
@@ -601,7 +600,7 @@ function entrer(id){
   else toast(S.tente.length?'Ta tente, ton petit nid douillet.':'Ta tente est encore vide… Pépin vend des meubles !');
   bip(600,.06,'triangle'); bip(800,.08,'triangle');
 }
-function sortir(){
+function sortir(){ J.pose=null;
   const h=habs.find(x=>x.id===scene); if(h){ h.dedans=false; h.x=(h.maison[0]+1.5)*T; h.y=(h.maison[1]+3)*T; }
   scene='ile'; J.x=retour.x; J.y=retour.y; J.dir=0; bip(500,.06,'triangle'); sauver();
 }
@@ -759,6 +758,7 @@ function agir(){
   if(fenOuverte()) return;
   if(dialogue){ if(!dialogue.attente) montrerLigne(); return; }
   if(peche){ if(peche.phase==='touche'){ attraperPoisson(); } else { peche=null; toast('Tu as remonté ta ligne.'); } return; }
+  if(J.pose){ seLever(); return; }
   if(scene!=='ile'){ agirInterieur(); return; }
   const [fx,fy]=devant();
   const h=habs.find(h=>!absent(h) && (Math.hypot(h.x-fx,h.y-fy)<26 || Math.hypot(h.x-J.x,h.y-J.y)<30));
@@ -794,6 +794,7 @@ function agir(){
   }
   if(o && o.k==='rocher'){ toast('Un gros rocher tout lisse.'); return; }
   const di=objetSous(S.deco,tx,ty);
+  if(di>=0 && SIEGES[S.deco[di].n]){ asseoir(siegeDevant()||{d:S.deco[di],kind:SIEGES[S.deco[di].n]}); return; }
   if(di>=0 && !sel){ const d=S.deco.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
   const pi=S.plantes.findIndex(p=>p.x===tx&&p.y===ty);
   if(pi>=0){ const p=S.plantes[pi];
@@ -839,6 +840,7 @@ function agirInterieur(){
     const di=objetSous(S.tente,tx,ty), ai=armoireDevant();
     // face à l'armoire, E ouvre toujours la garde-robe (même avec un objet en main) ; on la range depuis la garde-robe
     if(ai>=0 && (di<0 || di===ai)){ ouvrirArmoire(ai); return; }
+    if(di>=0 && SIEGES[S.tente[di].n]){ asseoir({d:S.tente[di],kind:SIEGES[S.tente[di].n]}); return; }
     if(di>=0 && !sel){ const d=S.tente.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
     if(sel && ITEMS[sel].c==='deco'){
       const n=sel, e=emplacement(n,tx,ty);
@@ -850,6 +852,8 @@ function agirInterieur(){
     return;
   }
   const m=PIECES[scene].meubles.find(d=>couvre(d,tx,ty));
+  if(m && (m.t==='chaise'||m.t==='fauteuil')){ asseoir({d:m,kind:m.t}); return; }
+  if(m && m.t==='lit'){ toast(`C'est le lit de ${h.nom}, on ne s'y couche pas !`); return; }
   if(sel){ toast(`On ne décore pas chez ${h.nom} ! Garde ça pour ta tente.`); return; }
   if(m) toast(m.d || `C'est à ${h.nom}. On ne touche pas à la déco !`);
 }
@@ -868,6 +872,66 @@ function caseslibresAutour(tx,ty){
     return (sol[k]===1||sol[k]===2) && !objet[k] && !bati[k] && !S.deco.some(d=>couvre(d,x,y)&&!traversable(d)); });
 }
 const FLEUR_DE={'#ff5a6b':'Fleur rouge','#ffd34d':'Fleur jaune','#ffffff':'Fleur blanche','#ff8fb1':'Fleur rose','#b9a3ff':'Fleur violette'};
+// ---------- S'asseoir et s'allonger ----------
+const SIEGES={Chaise:'chaise',Fauteuil:'fauteuil',Banc:'banc',Lit:'lit'};
+const tactile=matchMedia('(pointer:coarse)').matches;
+// siège (ou lit) que le joueur regarde : {d, kind, rangeable} ou null
+function siegeDevant(){
+  const [fx,fy]=devant(), tx=Math.floor(fx/T), ty=Math.floor(fy/T);
+  const liste=scene==='tente'?S.tente:scene==='ile'?S.deco:null;
+  if(liste){ const i=objetSous(liste,tx,ty); if(i>=0 && SIEGES[liste[i].n]) return {d:liste[i],kind:SIEGES[liste[i].n],rangeable:true}; return null; }
+  const p=PIECES[scene], m=p&&p.meubles&&p.meubles.find(d=>couvre(d,tx,ty));
+  return m && (m.t==='chaise'||m.t==='fauteuil') ? {d:m,kind:m.t,rangeable:false} : null;
+}
+function asseoir({d,kind}){
+  const [w,h]=dims(d), X=d.x*T, Y=d.y*T, cle=(d.y+h)*T-4+.5;
+  if(kind==='lit') J.pose={type:'allonge',X,Y,w:w*T,h:h*T,col:(ITEMS[d.n]||{}).col||d.col||'#7fb6d9',cle,t0:performance.now()};
+  else J.pose={type:'assis',sx:X+w*T/2,sy:Y+{chaise:7,fauteuil:9,banc:13}[kind],cle};
+  bip(kind==='lit'?330:520,.06,'triangle');
+}
+function seLever(){ J.pose=null; J.dir=0; }
+function ranger(){
+  if(fenOuverte()||dialogue||peche||introOuverte()) return;
+  if(J.pose){ toast('Lève-toi d\'abord !'); return; }
+  const [fx,fy]=devant(), tx=Math.floor(fx/T), ty=Math.floor(fy/T), liste=scene==='tente'?S.tente:scene==='ile'?S.deco:null;
+  const i=liste?objetSous(liste,tx,ty):-1;
+  if(i<0){ toast(liste?'Rien à ranger ici.':'Ce n\'est pas chez toi, on ne range rien !'); return; }
+  const d=liste.splice(i,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); bip(500,.06); sauver();
+}
+// le joueur assis ou allongé
+function dPose(){
+  const p=J.pose;
+  if(p.type==='assis'){ dJoueur({x:p.sx,y:p.sy+7,dir:0,bouge:false,pas:0,assis:true}); return; }
+  const tn=S.tenue, fille=tn.genre!=='m', hx=p.X+p.w/2, hy=p.Y+15, cheveux='#5b3a24';
+  if(fille){ g.fillStyle=cheveux; g.beginPath(); g.ellipse(hx,hy+1,15,12,0,0,7); g.fill(); }        // cheveux étalés sur l'oreiller
+  g.fillStyle='#ffd9b8'; g.beginPath(); g.arc(hx,hy+2,10,0,7); g.fill();
+  g.fillStyle=cheveux; g.beginPath(); g.arc(hx,hy-1,10.5,Math.PI,0); g.fill();
+  g.strokeStyle='#2a1d14'; g.lineWidth=1.5; [-4,4].forEach(o=>{ g.beginPath(); g.arc(hx+o,hy+3,2,.15*Math.PI,.85*Math.PI); g.stroke(); });   // yeux fermés
+  g.fillStyle='#ffb3a066'; g.beginPath(); g.arc(hx-7,hy+7,2.3,0,7); g.arc(hx+7,hy+7,2.3,0,7); g.fill();
+  // couverture remontée jusqu'au menton, avec la forme du corps
+  const by=p.Y+p.h*.42-6; g.fillStyle=p.col; g.beginPath(); g.roundRect(p.X+6,by,p.w-12,p.Y+p.h-6-by,6); g.fill();
+  g.fillStyle='rgba(255,255,255,.22)'; g.beginPath(); g.ellipse(hx,by+(p.Y+p.h-6-by)*.48,p.w*.24,(p.Y+p.h-6-by)*.36,0,0,7); g.fill();
+  g.fillStyle=fonce(p.col,.85); g.fillRect(p.X+6,by,p.w-12,5);
+  // des petits « z » qui montent
+  const t=(performance.now()-p.t0)/1000; g.fillStyle='#3b2a1a'; g.textAlign='center';
+  for(let k=0;k<3;k++){ const a=((t*.6+k/3)%1); g.globalAlpha=1-a; g.font=`800 ${10+a*8}px "Baloo 2",sans-serif`; g.fillText('z',hx+14+a*14,hy-8-a*26); }
+  g.globalAlpha=1;
+}
+// petite bulle d'aide au-dessus du joueur (armoire, sièges, se lever)
+function texteAide(){
+  if(fenOuverte()||dialogue||peche||introOuverte()) return '';
+  if(J.pose) return 'E : se lever';
+  if(armoireDevant()>=0) return 'E : se changer';
+  const s=siegeDevant(); if(!s) return '';
+  return (s.kind==='lit'?'E : s\'allonger':'E : s\'asseoir')+(s.rangeable?(tactile?' · appui long : ranger':' · R : ranger'):'');
+}
+function dAide(largeur){
+  const txt=texteAide(); if(!txt) return;
+  g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center';
+  const w=g.measureText(txt).width+18, px=J.pose?(J.pose.sx||J.pose.X+J.pose.w/2):J.x, py=J.pose?(J.pose.sy||J.pose.Y)-50:J.y-58;
+  const bx=largeur?Math.max(w/2+4,Math.min(largeur-w/2-4,px)):px;
+  g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(bx-w/2,py-16,w,22,11); g.fill(); g.strokeStyle='#e9c26e'; g.lineWidth=2; g.stroke(); g.fillStyle='#3b2a1a'; g.fillText(txt,bx,py);
+}
 let secousse=0, arbreSecoue=-1;
 
 function commencerPeche(x,y,hab){ peche={phase:'attente', x, y, hab, t:performance.now()+1500+alea()*3500}; toast('Tu lances ta ligne… attends que ça morde !'); bip(300,.12,'triangle'); }
@@ -886,6 +950,7 @@ function maj(dt,t){
   if(!dialogue && !peche && !fenOuverte()){
     if(touches.g) dx-=1; if(touches.d) dx+=1; if(touches.h) dy-=1; if(touches.b) dy+=1;
   }
+  if(J.pose && (dx||dy)) seLever();
   J.bouge=!!(dx||dy);
   if(J.bouge){
     const v=(touches.vite?190:120)*dt, n=Math.hypot(dx,dy);
@@ -979,8 +1044,9 @@ function rendu(t){
   batiments.forEach(b=>liste.push({y:(b.y+b.h)*T,f:()=>dBatiment(b,nuit)}));
   S.deco.filter(d=>!traversable(d)).forEach(d=>liste.push({y:(d.y+dims(d)[1])*T-4,f:()=>dDeco(d)}));
   habs.filter(h=>!absent(h)).forEach(h=>liste.push({y:h.y,f:()=>{ dAnimal(h.x,h.y,h,h.dir,h.pas); if(Math.hypot(h.x-J.x,h.y-J.y)<70){ g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.x-w/2,h.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.x,h.y-49); } }}));
-  liste.push({y:J.y,f:()=>dJoueur(J)});
+  liste.push(J.pose?{y:J.pose.cle,f:dPose}:{y:J.y,f:()=>dJoueur(J)});
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  dAide(0);
   insectes.forEach(b=>dInsecte(b,s));
   g.restore();
   // nuit et lumières
@@ -1105,6 +1171,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'){ if(fen.style.display==='block') fermerBoutique(); else if(fenOuverte()) fermerPops(); else if(dialogue && !dialogue.attente) fermerDialogue(); }
   if(document.getElementById('p-intro').style.display==='block') return;
   if(!dialogue && fen.style.display!=='block'){ if(e.code==='KeyI') ouvrirPop('sac'); if(e.code==='KeyO') ouvrirPop('quetes'); if(e.code==='KeyP') ouvrirPop('ency');
+    if(e.code==='KeyR' && !e.repeat) ranger();
     if(e.code==='KeyC' && !fenOuverte()){ if(scene!=='tente') toast('Pour te changer, va devant l\'armoire de ta tente.'); else { const i=S.tente.findIndex(d=>d.n==='Armoire'); if(i>=0) ouvrirArmoire(i); else toast('Il te faut une armoire : Pépin en vend.'); } } }
 });
 addEventListener('keyup',e=>{ if(CLES[e.code]) touches[CLES[e.code]]=false; if(e.key==='Shift') touches.vite=false; });
@@ -1113,7 +1180,11 @@ document.querySelectorAll('#croix button').forEach(b=>{
   const d=b.dataset.d, on=e=>{e.preventDefault(); touches[d]=true;}, off=e=>{e.preventDefault(); touches[d]=false;};
   b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointerleave',off); b.addEventListener('pointercancel',off);
 });
-document.getElementById('btn-a').addEventListener('pointerdown',e=>{ e.preventDefault(); agir(); });
+// bouton A : appui court = agir, appui long = ranger le meuble devant soi
+{ const a=document.getElementById('btn-a'); let minuteurA=null, longA=false;
+  a.addEventListener('pointerdown',e=>{ e.preventDefault(); longA=false; minuteurA=setTimeout(()=>{ longA=true; ranger(); },450); });
+  const fin=e=>{ e.preventDefault(); if(minuteurA){ clearTimeout(minuteurA); minuteurA=null; if(!longA) agir(); } };
+  a.addEventListener('pointerup',fin); a.addEventListener('pointercancel',()=>{ clearTimeout(minuteurA); minuteurA=null; }); }
 cv.addEventListener('pointerdown',()=>cv.focus());
 
 // ---------- Démarrage ----------
