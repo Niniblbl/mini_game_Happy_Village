@@ -14,7 +14,12 @@ html,body{height:100%;overflow:hidden}
 .hud{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
 .puce{background:#fff8e6;color:#3b2a1a;border:3px solid #e9c26e;border-radius:999px;padding:4px 14px;font-weight:700;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .puce b{color:var(--corail)}
-@media(max-width:600px){.hud{flex-direction:column;align-items:flex-start;gap:6px}.puce{font-size:14px;padding:2px 10px}}
+.horloge{position:absolute;top:60px;left:12px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}
+#horloge{width:132px;height:132px;cursor:grab;touch-action:none;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#horloge:active{cursor:grabbing}
+.h-btns{display:flex;gap:4px}
+.h-btns button{border:2px solid #e9c26e;background:#fff8e6;color:#3b2a1a;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;min-height:30px}
+@media(max-width:600px){.hud{flex-direction:column;align-items:flex-start;gap:6px}.puce{font-size:14px;padding:2px 10px}.horloge{top:92px}#horloge{width:96px;height:96px}}
 #p-intro h2{font-size:clamp(32px,5vw,44px);color:#127a86;padding:0}
 #p-intro p{margin:6px 0 12px}
 #p-intro .jouer{display:block;margin:14px auto 0;font-size:20px;padding:10px 36px;background:var(--corail)}

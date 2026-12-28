@@ -18,12 +18,16 @@
     <div id="bulle" role="dialog" aria-live="polite"><span class="nom"></span><div class="txt"></div><div class="choix"></div><span class="suite"></span></div>
     <div class="fen" id="boutique" role="dialog" aria-label="Boutique"></div>
     <div class="hud"><span class="puce" id="h-heure">--:--</span><span class="puce"><b id="h-ecus">0</b> écus</span></div>
+    <div class="horloge">
+      <canvas id="horloge" width="220" height="220" aria-label="Horloge du jeu : fais tourner l'aiguille pour changer l'heure"></canvas>
+      <div class="h-btns"><button id="h-plus" title="Avancer d'une heure">+1 h</button><button id="h-reel" title="Revenir à l'heure réelle">Heure réelle</button></div>
+    </div>
     <div class="fen pop" id="p-intro" role="dialog" aria-label="Bienvenue">
       <h2>Happy Village</h2>
       <p>Une petite île douillette à explorer. Habitants et monde inventés.</p>
       <p>Se déplacer : <kbd>flèches</kbd>, <kbd>ZQSD</kbd> ou <kbd>WASD</kbd> · courir : <kbd>Maj</kbd> · agir : <kbd>Espace</kbd> ou <kbd>E</kbd> (secouer un arbre, pêcher face à l'eau, parler, ramasser, attraper un insecte).</p>
       <p>Choisis des graines ou un meuble dans le sac, puis agis sur le sol pour planter ou poser.</p>
-      <p>Agis devant la porte de ta tente pour y entrer et la décorer. Les habitants t'ouvrent leur maison quand ils sont chez eux : regarde leurs horaires dans les demandes. Au musée, Plume expose les créatures que tu lui donnes.</p>
+      <p>Agis devant la porte de ta tente pour y entrer et la décorer. Fais tourner l'aiguille de l'horloge (sous l'heure) pour avancer dans la journée. Les habitants t'ouvrent leur maison quand ils sont chez eux : regarde leurs horaires dans les demandes. Au musée, Plume expose les créatures que tu lui donnes.</p>
       <p>Raccourcis : <kbd>I</kbd> sac, <kbd>O</kbd> demandes, <kbd>P</kbd> encyclopédie.</p>
       <button class="jouer" id="b-jouer">Jouer</button>
     </div>

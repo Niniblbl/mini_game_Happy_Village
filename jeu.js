@@ -106,7 +106,7 @@ for(let n=0;n<90;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(
 // ---------- État du joueur ----------
 let S;
 const SAUV='ile-des-pommiers-v1';
-const nouvelEtat = () => ({ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
+const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
 const aujourdhui = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
 // ---------- Canvas ----------
@@ -280,7 +280,7 @@ const MURAL = {
     else { c.fillStyle='#7cc25d'; c.beginPath(); c.moveTo(x+4,y+22); c.lineTo(x+14,y+10); c.lineTo(x+22,y+18); c.lineTo(x+30,y+12); c.lineTo(x+30,y+22); c.fill(); } },
   fenetre(c,x,y){ c.fillStyle='#fff8e6'; c.fillRect(x,y,46,34); c.fillStyle='#9fd6ea'; c.fillRect(x+4,y+4,38,26); c.fillStyle='#fff8e6'; c.fillRect(x+21,y+4,4,26); c.fillRect(x+4,y+15,38,4); nuage(c,x+12,y+10,6,'#fff'); },
   horloge(c,x,y){ c.fillStyle='#8a5a3c'; c.beginPath(); c.arc(x+14,y+14,14,0,7); c.fill(); c.fillStyle='#fff8e6'; c.beginPath(); c.arc(x+14,y+14,11,0,7); c.fill();
-    const d=new Date(), a=(d.getHours()%12+d.getMinutes()/60)/12*Math.PI*2, b=d.getMinutes()/60*Math.PI*2; c.strokeStyle='#3b2a1a'; c.lineWidth=2;
+    const hh=heure(), a=(hh%12)/12*Math.PI*2, b=(hh%1)*Math.PI*2; c.strokeStyle='#3b2a1a'; c.lineWidth=2;
     c.beginPath(); c.moveTo(x+14,y+14); c.lineTo(x+14+Math.sin(a)*6,y+14-Math.cos(a)*6); c.moveTo(x+14,y+14); c.lineTo(x+14+Math.sin(b)*9,y+14-Math.cos(b)*9); c.stroke(); },
   nuage(c,x,y){ nuage(c,x+16,y+14,16,'#ffffff'); },
   coeur(c,x,y){ c.fillStyle='#ff7aa2'; coeur(c,x+16,y+16,16); c.fill(); c.fillStyle='#ffd0de'; coeur(c,x+16,y+16,9); c.fill(); },
@@ -557,7 +557,10 @@ function bip(f,d=.08,type='sine'){ try{ ctxAudio=ctxAudio||new AudioContext(); c
 function ajouter(n,q=1){ S.sac[n]=(S.sac[n]||0)+q; if(ENCY.includes(n) && !S.ency[n]){ S.ency[n]=1; toast('Nouveau dans l\'encyclopédie : '+n+' !'); } majSac(); majEncy(); majQuetes(); sauver(); }
 function retirer(n,q=1){ S.sac[n]-=q; if(S.sac[n]<=0){ delete S.sac[n]; if(sel===n) sel=null; } majSac(); majQuetes(); sauver(); }
 
-function heure(){ const d=new Date(); return d.getHours()+d.getMinutes()/60; }
+// L'heure du jeu = heure réelle + un décalage choisi sur l'horloge. Le jour, lui, suit toujours la vraie date.
+function heureReelle(){ const d=new Date(); return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600; }
+function heure(){ return ((heureReelle()+((S&&S.decalage)||0))%24+24)%24; }
+const fmtHeure=x=>String(Math.floor(x)).padStart(2,'0')+':'+String(Math.floor(x%1*60)).padStart(2,'0');
 function dansHeures([a,b]){ const x=heure(); return (x>=a&&x<b)||(x+24>=a&&x+24<b); }
 function obscurite(){ const h=heure(); return h<5||h>=21?.6 : h<7?.6*(7-h)/2 : h>=19?.6*(h-19)/2 : 0; }
 
@@ -902,9 +905,50 @@ function majEncy(){
 }
 function majHud(){
   document.getElementById('h-ecus').textContent=S.ecus;
-  const d=new Date(); document.getElementById('h-heure').textContent=d.toLocaleDateString('fr-FR',{weekday:'long'})+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const d=new Date(); document.getElementById('h-heure').textContent=d.toLocaleDateString('fr-FR',{weekday:'long'})+' · '+fmtHeure(heure()); dessinerHorloge();
   majQuetes();
 }
+
+// ---------- Horloge du jeu ----------
+// Une horloge de 24 h : minuit en bas, 6 h à gauche, midi en haut, 18 h à droite. Chaque quart a son décor.
+const elH=document.getElementById('horloge'), ch=elH.getContext('2d');
+const angleDe=h=>h/24*Math.PI*2+Math.PI/2;
+const QUARTS=[ {de:3,a:9,fond:'#ffd2a8',nom:'matin'}, {de:9,a:15,fond:'#9fdaf5',nom:'midi'},
+               {de:15,a:21,fond:'#f6a072',nom:'apresmidi'}, {de:21,a:27,fond:'#2c427a',nom:'nuit'} ];
+function soleil(c,x,y,r,col,rayons){ c.fillStyle=col; if(rayons){ c.strokeStyle=col; c.lineWidth=2; for(let k=0;k<8;k++){ const a=k*Math.PI/4; c.beginPath(); c.moveTo(x+Math.cos(a)*(r+3),y+Math.sin(a)*(r+3)); c.lineTo(x+Math.cos(a)*(r+7),y+Math.sin(a)*(r+7)); c.stroke(); } }
+  c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+function dessinerHorloge(){
+  const R=110, cx=110, cy=110; ch.clearRect(0,0,220,220);
+  ch.fillStyle='#fff8e6'; ch.beginPath(); ch.arc(cx,cy,R,0,7); ch.fill();
+  QUARTS.forEach(q=>{ ch.fillStyle=q.fond; ch.beginPath(); ch.moveTo(cx,cy); ch.arc(cx,cy,R-8,angleDe(q.de),angleDe(q.a)); ch.closePath(); ch.fill();
+    const m=angleDe((q.de+q.a)/2), x=cx+Math.cos(m)*58, y=cy+Math.sin(m)*58;
+    ch.save(); ch.beginPath(); ch.moveTo(cx,cy); ch.arc(cx,cy,R-8,angleDe(q.de),angleDe(q.a)); ch.closePath(); ch.clip();
+    if(q.nom==='matin'){ soleil(ch,x,y+6,13,'#ffb43a',true); ch.fillStyle='#8fcf6a'; ch.fillRect(x-30,y+6,60,22); ch.fillStyle='#ffffffaa'; ch.beginPath(); ch.arc(x+14,y-16,5,0,7); ch.arc(x+21,y-16,6,0,7); ch.fill(); }
+    if(q.nom==='midi'){ soleil(ch,x,y,14,'#ffd23a',true); }
+    if(q.nom==='apresmidi'){ soleil(ch,x,y+6,13,'#ff7a3a',true); ch.fillStyle='#e0613f'; ch.fillRect(x-30,y+6,60,22); ch.fillStyle='#7a4a8a55'; ch.fillRect(x-30,y+3,60,3); }
+    if(q.nom==='nuit'){ ch.fillStyle='#fff3c4'; ch.beginPath(); ch.arc(x,y,12,0,7); ch.fill(); ch.fillStyle=q.fond; ch.beginPath(); ch.arc(x+6,y-4,10,0,7); ch.fill();
+      ch.fillStyle='#fff'; [[-20,-12],[16,10],[-14,14],[22,-14]].forEach(([a,b])=>ch.fillRect(x+a,y+b,3,3)); }
+    ch.restore(); });
+  // graduations toutes les 3 h et chiffres principaux
+  ch.strokeStyle='#e9c26e'; ch.lineWidth=8; ch.beginPath(); ch.arc(cx,cy,R-4,0,7); ch.stroke();
+  ch.fillStyle='#3b2a1a'; ch.font='800 15px "Baloo 2",sans-serif'; ch.textAlign='center'; ch.textBaseline='middle';
+  [[0,'0'],[6,'6'],[12,'12'],[18,'18']].forEach(([h,t])=>{ const a=angleDe(h); ch.fillStyle='#fff8e6'; ch.beginPath(); ch.arc(cx+Math.cos(a)*(R-20),cy+Math.sin(a)*(R-20),11,0,7); ch.fill(); ch.fillStyle='#3b2a1a'; ch.fillText(t,cx+Math.cos(a)*(R-20),cy+Math.sin(a)*(R-19)); });
+  // aiguille
+  const a=angleDe(heure());
+  ch.strokeStyle='#3b2a1a'; ch.lineWidth=7; ch.lineCap='round'; ch.beginPath(); ch.moveTo(cx,cy); ch.lineTo(cx+Math.cos(a)*(R-34),cy+Math.sin(a)*(R-34)); ch.stroke();
+  ch.fillStyle='#ff7a59'; ch.beginPath(); ch.arc(cx+Math.cos(a)*(R-34),cy+Math.sin(a)*(R-34),9,0,7); ch.fill();
+  ch.fillStyle='#3b2a1a'; ch.beginPath(); ch.arc(cx,cy,8,0,7); ch.fill();
+}
+function reglerHeure(h){ S.decalage=((h-heureReelle())%24+24)%24; majHud(); }
+let tourne=false;
+function heureSousPointeur(e){ const r=elH.getBoundingClientRect(), x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+  let h=((Math.atan2(y,x)-Math.PI/2)/(Math.PI*2)*24+48)%24; return Math.round(h*4)/4; }   // au quart d'heure près
+elH.addEventListener('pointerdown',e=>{ e.preventDefault(); tourne=true; elH.setPointerCapture(e.pointerId); reglerHeure(heureSousPointeur(e)); });
+elH.addEventListener('pointermove',e=>{ if(tourne) reglerHeure(heureSousPointeur(e)); });
+const lacher=()=>{ if(!tourne) return; tourne=false; sauver(); toast('Il est maintenant '+fmtHeure(heure())+'.'); cv.focus(); };
+elH.addEventListener('pointerup',lacher); elH.addEventListener('pointercancel',lacher);
+document.getElementById('h-plus').onclick=()=>{ reglerHeure(heure()+1); sauver(); toast('Il est maintenant '+fmtHeure(heure())+'.'); cv.focus(); };
+document.getElementById('h-reel').onclick=()=>{ S.decalage=0; majHud(); sauver(); toast('Retour à l\'heure réelle : '+fmtHeure(heure())+'.'); cv.focus(); };
 
 // ---------- Sauvegarde ----------
 function sauver(){ S.joueur=posIle(); try{ localStorage.setItem(SAUV, JSON.stringify(S)); }catch(e){} }
