@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy Village</title>
-<meta name="claude:search" content="Petit jeu d'île douillette en vue de dessus, dans l'esprit des jeux de simulation de vie. On se promène sur une île, on secoue les arbres, on pêche, on attrape des insectes, on ramasse des coquillages, on aide trois habitants animaux et on vend ses trouvailles à la boutique. Le jour et la nuit suivent l'heure réelle. Graphismes dessinés en couleurs vives, mer turquoise et sable doré.">
+<meta name="claude:search" content="Petit jeu d'île douillette en vue de dessus, dans l'esprit des jeux de simulation de vie. On se promène sur une île, on secoue les arbres, on pêche, on attrape des insectes, on ramasse des coquillages, on aide trois habitants animaux et on vend ses trouvailles à la boutique. Une horloge réglable fait passer le jour et la nuit ; musée, atelier de couture et tenues à débloquer. Graphismes dessinés en couleurs vives, mer turquoise et sable doré.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -24,11 +24,24 @@
     </div>
     <div class="fen pop" id="p-intro" role="dialog" aria-label="Bienvenue">
       <h2>Happy Village</h2>
-      <p>Une petite île douillette à explorer. Habitants et monde inventés.</p>
-      <p>Se déplacer : <kbd>flèches</kbd>, <kbd>ZQSD</kbd> ou <kbd>WASD</kbd> · courir : <kbd>Maj</kbd> · agir : <kbd>Espace</kbd> ou <kbd>E</kbd> (secouer un arbre, pêcher face à l'eau, parler, ramasser, attraper un insecte).</p>
-      <p>Choisis des graines ou un meuble dans le sac, puis agis sur le sol pour planter ou poser.</p>
-      <p>Agis devant la porte de ta tente pour y entrer et la décorer. Fais tourner l'aiguille de l'horloge (sous l'heure) pour avancer dans la journée. Les habitants t'ouvrent leur maison quand ils sont chez eux : regarde leurs horaires dans les demandes. Au musée, Plume expose les créatures que tu lui donnes. Deviens très ami avec un habitant (3 ♥) pour que l'atelier de couture ouvre, puis change de tenue devant l'armoire de ta tente.</p>
-      <p>Raccourcis : <kbd>I</kbd> sac, <kbd>O</kbd> demandes, <kbd>P</kbd> encyclopédie.</p>
+      <p class="slogan">Ta petite île douillette t'attend.</p>
+      <ul class="tuiles">
+        <li><canvas data-i="Pomme"></canvas>Secoue les arbres</li>
+        <li><canvas data-i="Bar"></canvas>Pêche</li>
+        <li><canvas data-i="Papillon bleu"></canvas>Attrape des insectes</li>
+        <li><canvas data-i="Théière"></canvas>Aide les habitants</li>
+        <li><canvas data-i="Conque"></canvas>Remplis le musée</li>
+        <li><canvas data-i="Armoire"></canvas>Décore ta tente</li>
+      </ul>
+      <p class="touches"><span><kbd>←↑→↓</kbd> bouger</span><span><kbd>E</kbd> agir</span><span><kbd>Maj</kbd> courir</span><span><kbd>I</kbd> sac</span></p>
+      <details class="astuces"><summary>Quelques astuces</summary>
+        <ul>
+          <li>Prends un meuble ou des graines dans le sac, puis <kbd>E</kbd> pour le poser. <kbd>E</kbd> sur un objet posé le range.</li>
+          <li>Tourne l'aiguille de l'horloge pour changer l'heure.</li>
+          <li>Les habitants t'ouvrent leur porte à certaines heures (<kbd>O</kbd>).</li>
+          <li>3 ♥ avec un habitant ouvrent l'atelier de couture. Change de tenue devant ton armoire (<kbd>E</kbd> face à elle, ou <kbd>C</kbd>).</li>
+        </ul>
+      </details>
       <button class="jouer" id="b-jouer">Jouer</button>
     </div>
     <div class="coin">

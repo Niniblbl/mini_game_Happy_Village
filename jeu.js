@@ -33,13 +33,13 @@ const FOOT = {'Lit':[2,2],'Table':[2,1],'Tapis':[2,2],'Armoire':[2,1],'Étagère
 const HORAIRES = {moka:[11,12.5], brioche:[15,16], gaston:[17,18.5]};
 const ENCY = Object.keys(ITEMS).filter(n=>['poisson','insecte','mer'].includes(ITEMS[n].c));
 const HABITANTS = [
-  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[15,9],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',
+  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[15,9],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',cadeauTxt:'ma théière',
    lignes:["Oh, bonjour ! Je viens de préparer du thé à la camomille.","Les journées passent si doucement ici… j'adore ça.","Tu sais que les hérissons ronflent ? Moi, jamais. Enfin… je crois."],
    nuit:["Tu ne dors pas ? Moi non plus. J'aime écouter les vagues."]},
-  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[27,8],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',
+  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[27,8],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',cadeauTxt:'ma plante en pot',
    lignes:["Coucou ! Tu as vu ? Les papillons sont de sortie !","Je m'entraîne pour faire le tour de l'île en courant. Hop hop !","Un jour, j'aurai le plus beau jardin de l'île. Tu verras !"],
    nuit:["Chut… les lucioles sont sorties. C'est magique, non ?"]},
-  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[31,19],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',
+  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[31,19],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',cadeauTxt:'mon nénuphar en pot',
    lignes:["Croâ… la mare est bien calme aujourd'hui.","Un jour, je pêcherai le brochet géant. Un jour…","Il paraît que les raies sortent en fin de journée. Croâ !"],
    nuit:["La nuit, les poissons-chats viennent près du bord. Croâ…"]}
 ];
@@ -52,7 +52,7 @@ const VETEMENTS = {
   'Pantalon bleu':{type:'bas',col:'#3d5a99',prix:0}, 'Pantalon marron':{type:'bas',col:'#7a5132',prix:300}, 'Pantalon vert':{type:'bas',col:'#3f7a4a',prix:300},
   'Pantalon gris':{type:'bas',col:'#6b6f78',prix:300}, 'Pantalon crème':{type:'bas',col:'#e9dcc0',prix:300}, 'Pantalon bordeaux':{type:'bas',col:'#8a2f45',prix:300},
   'Chapeau de paille':{type:'chapeau',prix:0},
-  'Barrette cœur':{type:'chapeau',prix:1500,ami:'brioche'}, 'Petit chapeau penché':{type:'chapeau',prix:1500,ami:'moka'}, 'Bonnet grenouille':{type:'chapeau',prix:1500,ami:'gaston'}
+  'Barrette cœur':{type:'chapeau',prix:1500,ami:'brioche',art:'une barrette cœur'}, 'Petit chapeau penché':{type:'chapeau',prix:1500,ami:'moka',art:'un petit chapeau penché'}, 'Bonnet grenouille':{type:'chapeau',prix:1500,ami:'gaston',art:'un bonnet grenouille'}
 };
 const TYPES_VET = [['haut','Pulls'],['bas','Pantalons'],['chapeau','Chapeaux']];
 const ATELIER = [16,24], LAINE = {esp:'mouton',corps:'#fdf6ec',visage:'#f3d9c0'};
@@ -513,6 +513,10 @@ function renduInterieur(t){
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   // murs latéraux
   g.strokeStyle=fonce(p.plinthe,.8); g.lineWidth=6; g.beginPath(); g.moveTo(0,(PH-1)*T); g.lineTo(0,0); g.lineTo(RW,0); g.lineTo(RW,(PH-1)*T); g.lineTo((PD+2)*T,(PH-1)*T); g.moveTo(PD*T,(PH-1)*T); g.lineTo(0,(PH-1)*T); g.stroke();
+  // aide au-dessus de la tête quand on regarde l'armoire
+  if(!fenOuverte() && !dialogue && armoireDevant()>=0){ const txt='E : se changer'; g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center';
+    const w=g.measureText(txt).width+18, bx=Math.max(w/2+4,Math.min(RW-w/2-4,J.x)), by=J.y-58;
+    g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(bx-w/2,by-16,w,22,11); g.fill(); g.strokeStyle='#e9c26e'; g.lineWidth=2; g.stroke(); g.fillStyle='#3b2a1a'; g.fillText(txt,bx,by); }
   g.restore();
   // nom de la pièce
   g.font='800 20px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(p.nom).width+32;
@@ -622,10 +626,10 @@ function parler(h){
         if(i!==0) return ['D\'accord, prends ton temps !'];
         retirer(q.n,q.k); const r=recompense(q); S.ecus+=r; q.fait=true; S.amitie[h.id]=(S.amitie[h.id]||0)+1; bip(880); bip(1320,.15);
         const suite=[`Merci mille fois ! Tiens, ${r} écus pour toi.`];
-        if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ma ${h.cadeau.toLowerCase()} !`); }
+        if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ${h.cadeauTxt} !`); }
         if(S.amitie[h.id]>=3 && !S.annonces.atelier){ S.annonces.atelier=1; suite.push('Oh, et tu sais quoi ? Laine ouvre enfin son atelier de couture, à l\'ouest du musée. Va y faire un tour !'); }
         const chap=Object.keys(VETEMENTS).find(n=>VETEMENTS[n].ami===h.id);
-        if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${chap.toLowerCase()}. Il t'attend à l'atelier !`); }
+        if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${VETEMENTS[chap].art}. Passe le chercher à l'atelier !`); }
         majQuetes(); majHud(); sauver(); return suite; }});
     } else lignes.push(`Dis, tu pourrais m'apporter ${q.k} × ${q.n} ? Je te donnerai ${recompense(q)} écus.`);
   } else lignes.push('Merci encore pour tout à l\'heure. Reviens demain, j\'aurai peut-être besoin de toi !');
@@ -656,17 +660,18 @@ function ouvrirBoutique(){
   const achats=Object.keys(ITEMS).filter(n=>ITEMS[n].prix);
   const ventes=Object.keys(S.sac).filter(n=>S.sac[n]>0);
   fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Boutique de Pépin</h2>
-  <p>« Bienvenue, bienvenue ! Je rachète tout ce que tu trouves sur l'île. » — Tu as <b>${S.ecus}</b> écus.</p>
+  <p>« Bienvenue, bienvenue ! Je rachète tout ce que tu trouves sur l'île. » — Tu as <b>${S.ecus}</b> écus.</p><p class="info" aria-live="polite"></p>
   <div class="cols"><div><h3>Acheter</h3>${achats.map(n=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n}</span><button data-a="${n}">${ITEMS[n].prix} écus</button></div>`).join('')}</div>
   <div><h3>Vendre</h3>${ventes.length?ventes.map(n=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n} × ${S.sac[n]}</span><button data-v="${n}">${ITEMS[n].v} écus</button><button data-t="${n}">Tout</button></div>`).join(''):'<p>Ton sac est vide.</p>'}</div></div>`;
   fen.querySelectorAll('canvas').forEach(c=>{ const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,0,0,32); });
   fen.style.display='block';
   fen.querySelector('#b-ferme').onclick=fermerBoutique;
-  fen.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const n=b.dataset.a; if(S.ecus<ITEMS[n].prix){ toast('Pas assez d\'écus…'); bip(200); return; } S.ecus-=ITEMS[n].prix; ajouter(n); bip(990); majHud(); ouvrirBoutique(); });
-  fen.querySelectorAll('[data-v],[data-t]').forEach(b=>b.onclick=()=>{ const n=b.dataset.v||b.dataset.t, q=b.dataset.t?S.sac[n]:1; S.ecus+=ITEMS[n].v*q; retirer(n,q); bip(1180); majHud(); ouvrirBoutique(); });
+  fen.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const n=b.dataset.a; if(S.ecus<ITEMS[n].prix){ infoFen('Pas assez d\'écus…'); bip(200); return; } S.ecus-=ITEMS[n].prix; ajouter(n); bip(990); majHud(); ouvrirBoutique(); infoFen(n+' acheté(e) ! Il est dans ton sac.'); });
+  fen.querySelectorAll('[data-v],[data-t]').forEach(b=>b.onclick=()=>{ const n=b.dataset.v||b.dataset.t, q=b.dataset.t?S.sac[n]:1; S.ecus+=ITEMS[n].v*q; retirer(n,q); bip(1180); majHud(); ouvrirBoutique(); infoFen(`Vendu : ${n}${q>1?' × '+q:''} pour ${ITEMS[n].v*q} écus.`); });
   fen.querySelector('#b-ferme').focus();
 }
 function fermerBoutique(){ fen.style.display='none'; cv.focus(); }
+function infoFen(t){ const p=fen.querySelector('.info'); if(p) p.textContent=t; }
 const atelierOuvert=()=>HABITANTS.some(h=>(S.amitie[h.id]||0)>=3);
 const amiDe=id=>HABITANTS.find(h=>h.id===id);
 const armoireChezSoi=()=>S.tente.some(d=>d.n==='Armoire');
@@ -675,7 +680,7 @@ function ouvrirAtelier(){
     const bouton=S.garderobe[n]?'<button disabled>Dans ta garde-robe</button>':!dispo?`<button disabled>5 ♥ avec ${a.nom}</button>`:`<button data-vet="${n}">${v.prix} écus</button>`;
     return `<div class="ligne${dispo?'':' verrou'}"><canvas width="96" height="112" data-vet-ap="${n}" style="width:48px"></canvas><span>${dispo||S.garderobe[n]?n:'Création secrète'}${a?`<br><small>Spécial ${a.nom}</small>`:''}</span>${bouton}</div>`; };
   fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Atelier de Laine</h2>
-  <p>« Bêêê-nvenue ! Tout est cousu main. Les vêtements partent dans ta garde-robe : change-toi devant l'armoire de ta tente. » — Tu as <b>${S.ecus}</b> écus.</p>
+  <p>« Bêêê-nvenue ! Tout est cousu main. Les vêtements partent dans ta garde-robe : change-toi devant l'armoire de ta tente. » — Tu as <b>${S.ecus}</b> écus.</p><p class="info" aria-live="polite"></p>
   <div class="cols">${TYPES_VET.map(([t,nom])=>`<div><h3>${nom}</h3>${Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && VETEMENTS[n].prix).map(ligne).join('')}</div>`).join('')}</div>`;
   fen.querySelectorAll('[data-vet-ap]').forEach(cvs=>{ const n=cvs.dataset.vetAp, v=VETEMENTS[n], a=v.ami&&amiDe(v.ami);
     if(a && (S.amitie[v.ami]||0)<5 && !S.garderobe[n]){ const c=cvs.getContext('2d'); c.setTransform(2,0,0,2,0,0); c.fillStyle='#e9c26e'; c.font='800 26px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('?',24,38); return; }
@@ -683,15 +688,14 @@ function ouvrirAtelier(){
   fen.style.display='block';
   fen.querySelector('#b-ferme').onclick=fermerBoutique;
   fen.querySelectorAll('[data-vet]').forEach(b=>b.onclick=()=>{ const n=b.dataset.vet;
-    if(S.ecus<VETEMENTS[n].prix){ toast('Pas assez d\'écus…'); bip(200); return; }
+    if(S.ecus<VETEMENTS[n].prix){ infoFen('Pas assez d\'écus…'); bip(200); return; }
     S.ecus-=VETEMENTS[n].prix; S.garderobe[n]=1; bip(990); bip(1320,.1); majHud(); sauver();
-    toast(n+' ajouté(e) à ta garde-robe !'+(armoireChezSoi()?' Change-toi devant ton armoire.':' Il te faut une armoire chez toi : Pépin en vend.'));
-    ouvrirAtelier(); });
+    ouvrirAtelier(); infoFen(n+' rangé(e) dans ta garde-robe !'+(armoireChezSoi()?' Change-toi devant ton armoire.':' Il te faut une armoire dans ta tente : Pépin en vend.')); });
   fen.querySelector('#b-ferme').focus();
 }
 // ---------- Armoire : se changer ----------
 function ouvrirArmoire(idx){
-  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton armoire</h2>
+  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton armoire</h2><p class="info" aria-live="polite">Choisis ta tenue : elle change tout de suite.</p>
   <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div>${TYPES_VET.map(([t,nom])=>{
     const liste=Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && S.garderobe[n]);
     if(t==='chapeau') liste.push('');
@@ -707,7 +711,9 @@ function ouvrirArmoire(idx){
   if(!document.activeElement||!fen.contains(document.activeElement)) fen.querySelector('#b-ferme').focus();
 }
 const fenOuverte = () => [...document.querySelectorAll('.fen')].some(f=>f.style.display==='block');
+const introOuverte=()=>document.getElementById('p-intro').style.display==='block';
 function ouvrirPop(nom){
+  if(introOuverte()) return;
   const p=document.getElementById('p-'+nom), deja=p.style.display==='block';
   fermerPops(); if(deja || dialogue) return;
   if(nom==='sac') majSac(); if(nom==='quetes') majQuetes(); if(nom==='ency') majEncy();
@@ -791,17 +797,16 @@ function agirInterieur(){
     if(fy>(PH-1)*T-6 && fx>PD*T && fx<(PD+2)*T){ sortir(); return; }
     const v=PIECES.musee.meubles.find(d=>d.t==='vitrine' && couvre(d,Math.floor(fx/T),Math.floor(fy/T)));
     if(v) toast(S.musee[v.o.n]?`${v.o.n} · ${{poisson:'poisson',insecte:'insecte',mer:'trésor de la mer'}[v.o.cat]}, vaut ${ITEMS[v.o.n].v} écus chez Pépin`:'Une vitrine vide… une créature reste à découvrir.');
-    else if(sel) toast('Garde tes meubles pour ta tente !');
+    else if(sel) toast(sel==='Graines'?'Les graines, ça se plante dehors !':'Garde tes meubles pour ta tente !');
     return;
   }
   if(h && h.dedans && (Math.hypot(h.ix-fx,h.iy-fy)<26 || Math.hypot(h.ix-J.x,h.iy-J.y)<30)){ h.idir=[2,3,0,1][J.dir]; parler(h); return; }
   if(fy>(PH-1)*T-6 && fx>PD*T && fx<(PD+2)*T){ sortir(); return; }
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T);
   if(scene==='tente'){
-    const di=objetSous(S.tente,tx,ty);
-    // l'armoire se détecte un peu plus largement (devant soi ou juste au-dessus), pour ne pas la rater d'un pixel
-    const ai=[[tx,ty],[tx,Math.floor((fy-14)/T)],[Math.floor(J.x/T),Math.floor((J.y-40)/T)]].map(([a,b])=>S.tente.findIndex(d=>d.n==='Armoire'&&couvre(d,a,b))).find(i=>i>=0);
-    if(ai!==undefined && !sel){ ouvrirArmoire(ai); return; }
+    const di=objetSous(S.tente,tx,ty), ai=armoireDevant();
+    // face à l'armoire, E ouvre toujours la garde-robe (même avec un objet en main) ; on la range depuis la garde-robe
+    if(ai>=0 && (di<0 || di===ai)){ ouvrirArmoire(ai); return; }
     if(di>=0 && !sel){ const d=S.tente.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
     if(sel && ITEMS[sel].c==='deco'){
       const n=sel, e=emplacement(n,tx,ty);
@@ -815,6 +820,14 @@ function agirInterieur(){
   const m=PIECES[scene].meubles.find(d=>couvre(d,tx,ty));
   if(sel){ toast(`On ne décore pas chez ${h.nom} ! Garde ça pour ta tente.`); return; }
   if(m) toast(m.d || `C'est à ${h.nom}. On ne touche pas à la déco !`);
+}
+// Armoire que le joueur regarde (la case devant lui, ou juste au-dessus quand il est de profil : l'armoire est haute)
+function armoireDevant(){
+  if(scene!=='tente') return -1;
+  const [fx,fy]=devant(), cases=[[Math.floor(fx/T),Math.floor(fy/T)]];
+  if(J.dir===1||J.dir===3) cases.push([Math.floor(fx/T),Math.floor((fy-14)/T)]);
+  for(const [a,b] of cases){ const i=S.tente.findIndex(d=>d.n==='Armoire'&&couvre(d,a,b)); if(i>=0) return i; }
+  return -1;
 }
 let secousse=0, arbreSecoue=-1;
 
@@ -872,7 +885,7 @@ function maj(dt,t){
   const nuit=obscurite()>.3;
   if(scene==='ile'){
   insectes=insectes.filter(b=>{ b.t+=dt; b.x+=b.vx*dt; b.y+=b.vy*dt+Math.sin(b.t*3+b.ph)*.4; if(alea()<.02){ b.vx=(alea()-.5)*60; b.vy=(alea()-.5)*40; }
-    return Math.hypot(b.x-J.x,b.y-J.y)<700 && (ITEMS[b.n].nuit?nuit:!nuit) && b.t<90; });
+    return Math.hypot(b.x-J.x,b.y-J.y)<700 && (ITEMS[b.n].nuit?nuit:!nuit) && (!ITEMS[b.n].h || dansHeures(ITEMS[b.n].h)) && b.t<90; });
   if(insectes.length<6 && alea()<dt*.6){
     const cand=Object.keys(ITEMS).filter(n=>ITEMS[n].c==='insecte' && (nuit?ITEMS[n].nuit:ITEMS[n].jour) && (!ITEMS[n].h || dansHeures(ITEMS[n].h)));
     let tot=cand.reduce((s,n)=>s+ITEMS[n].p,0), r=alea()*tot, n=cand[0]; for(const m of cand){ r-=ITEMS[m].p; if(r<=0){n=m;break;} }
@@ -975,7 +988,7 @@ function majSac(){
 function majQuetes(){
   document.getElementById('quetes').innerHTML=HABITANTS.map(h=>{ const q=S.quetes[h.id], a=S.amitie[h.id]||0;
     const pret=q && !q.fait && (S.sac[q.n]||0)>=q.k;
-    const txt=!q?'…':q.fait?'Merci ! À demain.':`${q.k} × ${q.n} (${Math.min(S.sac[q.n]||0,q.k)}/${q.k})`+(pret?' <span class="pret">· prêt, va la voir !</span>':'');
+    const txt=!q?'…':q.fait?'Merci ! À demain.':`${q.k} × ${q.n} (${Math.min(S.sac[q.n]||0,q.k)}/${q.k})`+(pret?` <span class="pret">· prêt, va ${h.id==='gaston'?'le':'la'} voir !</span>`:'');
     const [ha,hz]=HORAIRES[h.id], ici=chezSoi(h);
     return `<div class="quete"><span><b>${h.nom}</b> · ${q&&q.fait?'demande remplie':'récompense '+(q?recompense(q):0)+' écus'}<br>${txt}<br><small>À la maison de ${fmtH(ha)} à ${fmtH(hz)}${ici?' · <span class="pret">chez '+(h.id==='gaston'?'lui':'elle')+' en ce moment</span>':''}</small></span><span class="coeurs" aria-label="amitié ${a}">${'♥'.repeat(Math.min(a,5))}${'♡'.repeat(Math.max(0,5-a))}</span></div>`; }).join('');
   majPastille();
@@ -1049,9 +1062,11 @@ addEventListener('keydown',e=>{
   if(CLES[e.code]){ touches[CLES[e.code]]=true; e.preventDefault(); }
   if(e.key==='Shift') touches.vite=true;
   if(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'){ e.preventDefault(); if(!e.repeat) agir(); }
+  if(e.code==='Escape' && introOuverte()){ document.getElementById('b-jouer').click(); return; }
   if(e.code==='Escape'){ if(fen.style.display==='block') fermerBoutique(); else if(fenOuverte()) fermerPops(); else if(dialogue && !dialogue.attente) fermerDialogue(); }
   if(document.getElementById('p-intro').style.display==='block') return;
-  if(!dialogue && fen.style.display!=='block'){ if(e.code==='KeyI') ouvrirPop('sac'); if(e.code==='KeyO') ouvrirPop('quetes'); if(e.code==='KeyP') ouvrirPop('ency'); }
+  if(!dialogue && fen.style.display!=='block'){ if(e.code==='KeyI') ouvrirPop('sac'); if(e.code==='KeyO') ouvrirPop('quetes'); if(e.code==='KeyP') ouvrirPop('ency');
+    if(e.code==='KeyC' && !fenOuverte()){ if(scene!=='tente') toast('Pour te changer, va devant l\'armoire de ta tente.'); else { const i=S.tente.findIndex(d=>d.n==='Armoire'); if(i>=0) ouvrirArmoire(i); else toast('Il te faut une armoire : Pépin en vend.'); } } }
 });
 addEventListener('keyup',e=>{ if(CLES[e.code]) touches[CLES[e.code]]=false; if(e.key==='Shift') touches.vite=false; });
 addEventListener('blur',()=>{ for(const k in touches) touches[k]=false; });
@@ -1074,6 +1089,7 @@ function demarrer(data){
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
   dessinerFond(); nouvelleJournee(); majSac(); majQuetes(); majEncy(); majHud();
   const intro=document.getElementById('p-intro'); intro.style.display='block';
+  intro.querySelectorAll('canvas[data-i]').forEach(c=>{ c.width=c.height=68; const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,1,1,32); });
   const jouer=()=>{ intro.style.display='none'; cv.focus(); if(!charge) setTimeout(()=>ouvrirDialogue('Bienvenue',['Bienvenue à Happy Village !','Secoue les arbres, pêche face à l\'eau, attrape des insectes et ramasse des coquillages sur la plage.','Les habitants ont souvent un petit service à te demander. Et Pépin, à la boutique, rachète tout. Bonne balade !']),300); };
   document.getElementById('b-jouer').onclick=jouer; document.getElementById('b-jouer').focus();
   requestAnimationFrame(t=>{ dernier=t; boucle(t); });

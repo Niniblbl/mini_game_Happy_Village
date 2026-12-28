@@ -34,6 +34,7 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 | Sac | I |
 | Demandes des habitants | O |
 | Encyclopédie | P |
+| Se changer (dans la tente, avec une armoire) | E face à l'armoire, ou C |
 | Fermer une fenêtre | Échap |
 
 Pour planter ou décorer : choisir des graines ou un meuble dans le sac, puis agir sur le sol (dehors ou dans la tente). Agir sur un objet posé, les mains vides, le remet dans le sac.
