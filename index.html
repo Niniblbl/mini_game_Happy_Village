@@ -17,7 +17,7 @@
     <canvas id="jeu" width="960" height="600" tabindex="0" aria-label="Happy Village, vue de dessus"></canvas>
     <div id="bulle" role="dialog" aria-live="polite"><span class="nom"></span><div class="txt"></div><div class="choix"></div><span class="suite"></span></div>
     <div class="fen" id="boutique" role="dialog" aria-label="Boutique"></div>
-    <div class="hud"><span class="puce" id="h-heure">--:--</span><span class="puce"><b id="h-ecus">0</b> écus</span></div>
+    <div class="hud"><span class="puce" id="h-heure">--:--</span><span class="puce"><b id="h-ecus">0</b> écus</span><span class="puce meteo"><canvas id="ic-meteo" width="22" height="22" aria-hidden="true"></canvas><span id="h-meteo-txt"></span></span></div>
     <div class="horloge">
       <canvas id="horloge" width="220" height="220" aria-label="Horloge du jeu : fais tourner l'aiguille pour changer l'heure"></canvas>
       <div class="h-btns"><button id="h-plus" title="Avancer d'une heure">+1 h</button><button id="h-reel" title="Revenir à l'heure réelle">Heure réelle</button></div>
@@ -40,6 +40,8 @@
           <li><kbd>E</kbd> face à une chaise, un fauteuil ou un banc pour t'asseoir, face à ton lit pour t'allonger.</li>
           <li>Une fleur épanouie se cueille avec <kbd>E</kbd> : pose-la en vase ou offre-la à un habitant (une par jour) pour gagner un peu d'amitié.</li>
           <li>Tourne l'aiguille de l'horloge pour changer l'heure.</li>
+          <li>La saison suit la vraie date et la météo change toutes les 6 h : certaines créatures n'apparaissent qu'en une saison, sous la pluie ou sous la neige.</li>
+          <li>Ton carnet de succès (<kbd>J</kbd>) rapporte des écus, et Pépin rachète un objet deux fois plus cher chaque jour.</li>
           <li>Les habitants t'ouvrent leur porte à certaines heures (<kbd>O</kbd>).</li>
           <li>3 ♥ avec un habitant ouvrent l'atelier de couture. Change de tenue (ou de personnage : féminin ou masculin) devant ton armoire (<kbd>E</kbd> face à elle, ou <kbd>C</kbd>).</li>
         </ul>
@@ -49,11 +51,13 @@
     <div class="coin">
       <button id="b-sac" aria-label="Sac (I)" title="Sac (I)"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 12h18l2 15H5z" fill="#f6d98c"/><path d="M11 12V9a5 5 0 0 1 10 0v3"/><path d="M12 18h8"/></svg><canvas width="48" height="48"></canvas></button>
       <button id="b-quetes" aria-label="Demandes des habitants (O)" title="Demandes des habitants (O)"><svg viewBox="0 0 32 32" fill="#ff7a59" stroke="#c4503a" stroke-width="2"><path d="M16 27S4 19.5 4 11.5A6 6 0 0 1 16 8.6 6 6 0 0 1 28 11.5C28 19.5 16 27 16 27z"/></svg><span class="pastille" id="pastille-q"></span></button>
+      <button id="b-succes" aria-label="Carnet de succès (J)" title="Carnet de succès (J)"><svg viewBox="0 0 32 32"><path d="M16 4l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L16 22.6 8.8 26.4l1.4-8.1-5.9-5.7 8.1-1.2z" fill="#ffd34d" stroke="#c49a2a" stroke-width="2" stroke-linejoin="round"/></svg><span class="pastille" id="pastille-s"></span></button>
       <button id="b-ency" aria-label="Encyclopédie (P)" title="Encyclopédie (P)"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8"><path d="M14 9c-4-6-11-4-10 1s6 6 10 4z" fill="#8fd0ff"/><path d="M18 9c4-6 11-4 10 1s-6 6-10 4z" fill="#8fd0ff"/><path d="M16 6v12" stroke-width="2.4"/><path d="M5 24c3-4 9-4 13 0-4 4-10 4-13 0z" fill="#f6b26b"/><path d="M18 24l5-3v6z" fill="#f6b26b"/></svg></button>
     </div>
     <div class="fen pop" id="p-sac" role="dialog" aria-label="Sac"><button class="ferme">Fermer</button><h2>Sac</h2><div id="sac"></div><div id="nom-objet"></div></div>
     <div class="fen pop" id="p-quetes" role="dialog" aria-label="Demandes des habitants"><button class="ferme">Fermer</button><h2>Demandes des habitants</h2><div id="quetes"></div></div>
     <div class="fen pop" id="p-ency" role="dialog" aria-label="Encyclopédie"><button class="ferme">Fermer</button><h2>Encyclopédie <span id="ency-compte"></span></h2><div class="barre"><div id="ency-barre"></div></div><div class="ency" id="ency"></div></div>
+    <div class="fen pop" id="p-succes" role="dialog" aria-label="Carnet de succès"><button class="ferme">Fermer</button><h2>Carnet de succès <span id="succes-compte"></span></h2><div class="barre"><div id="succes-barre"></div></div><div id="succes"></div></div>
     <div id="croix" class="pad">
       <span></span><button data-d="h" aria-label="Haut">▲</button><span></span>
       <button data-d="g" aria-label="Gauche">◀</button><span></span><button data-d="d" aria-label="Droite">▶</button>
@@ -65,6 +69,18 @@
 
 </main>
 
-<script src="jeu.js"></script>
+<!-- Le jeu est découpé en plusieurs fichiers, chargés dans cet ordre -->
+  <script src="js/donnees.js"></script>
+  <script src="js/monde.js"></script>
+  <script src="js/dessin.js"></script>
+  <script src="js/lieux.js"></script>
+  <script src="js/habitants.js"></script>
+  <script src="js/boutiques.js"></script>
+  <script src="js/saisons.js"></script>
+  <script src="js/succes.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/boucle.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/principal.js"></script>
 </body>
 </html>

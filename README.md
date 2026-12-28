@@ -16,7 +16,11 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne, un banc ou des meubles (lit, chaise, table, armoire, étagère, fauteuil, lampe, tapis), puis les planter ou les poser.
 - **Ta tente** : on y entre par la porte. Vide au départ, elle se meuble et se décore librement.
 - **Maisons des habitants** : chacun ouvre sa porte à certaines heures (Moka 11h00–12h30, Brioche 15h00–16h00, Gaston 17h00–18h30). Chaque intérieur a son thème : salon de thé cosy chez Moka, cœurs et nuages chez Brioche, pêche et aquarium chez Gaston. On peut s'y promener et parler à l'habitant, mais pas toucher à sa déco.
-- **Encyclopédie** de 26 créatures : 13 poissons, 9 insectes et 4 trésors de la mer.
+- **Encyclopédie** de 36 créatures : 16 poissons, 16 insectes et 4 trésors de la mer. Une fois découverte, chaque créature indique quand la trouver (saison, météo, heures).
+- **Saisons** d'après la vraie date : fleurs de pommier au printemps, feuilles mortes en automne, neige, arbres et toits enneigés et bonhomme de neige en hiver. Certaines créatures ne sortent qu'en une saison (abeille, papillon citron, cigale, papillon morpho, mante religieuse, saumon, cabillaud).
+- **Météo** qui change toutes les 6 h de l'horloge : soleil, nuages, pluie, neige et arc-en-ciel après la pluie. Sous la pluie, les papillons se cachent mais l'escargot et l'esturgeon sortent ; sous la neige, la puce des neiges.
+- **Carnet de succès** : 25 objectifs (pêche, insectes, amitié, musée, déco…) qui rapportent des écus.
+- **Prix du jour** : chaque jour, Pépin rachète un objet deux fois plus cher.
 - **Musée** : Plume la chouette expose les créatures qu'on lui donne, dans des aquariums, des vitrines et sur des socles.
 - **S'asseoir et s'allonger** : sur les chaises, fauteuils et bancs, chez soi, dehors et chez les habitants ; dans son propre lit, on s'allonge sous la couverture.
 - **Fleurs** : les fleurs plantées se cueillent une fois épanouies. On les pose en vase (dehors ou dans la tente) ou on en offre une par jour à chaque habitant pour faire monter un peu l'amitié, davantage avec sa couleur préférée (jaune pour Moka, rose pour Brioche, blanche pour Gaston).
@@ -36,12 +40,13 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 | Sac | I |
 | Demandes des habitants | O |
 | Encyclopédie | P |
+| Carnet de succès | J |
 | Se changer (dans la tente, avec une armoire) | E face à l'armoire, ou C |
 | S'asseoir (chaise, fauteuil, banc) ou s'allonger (lit) | E face au meuble ; E ou une flèche pour se lever |
 | Ranger le meuble devant soi | R (appui long sur A au tactile) |
 | Fermer une fenêtre | Échap |
 
-Pour planter ou décorer : choisir des graines ou un meuble dans le sac, puis agir sur le sol (dehors ou dans la tente). Agir sur un objet posé, les mains vides, le remet dans le sac.
+Pour planter ou décorer : choisir des graines ou un meuble dans le sac, puis agir sur le sol (dehors ou dans la tente). R (ou appui long sur A) devant un objet posé le remet dans le sac.
 
 ## Technologies
 
@@ -52,13 +57,26 @@ Pour planter ou décorer : choisir des graines ou un meuble dans le sac, puis ag
 - Éclairage de nuit avec un second canvas et des dégradés radiaux.
 - Sons générés avec la Web Audio API.
 - Sauvegarde dans le `localStorage`.
+- Code découpé en plusieurs scripts classiques (pas de modules), pour que le jeu s'ouvre aussi directement depuis le fichier `index.html`.
 
 ## Structure
 
 ```
 index.html   structure de la page (canvas, boutons, fenêtres)
 style.css    mise en forme (plein écran, fenêtres, version mobile)
-jeu.js       logique du jeu (carte, dessin, déplacements, pêche, habitants, boutique, sauvegarde)
+js/
+  donnees.js    objets, créatures, habitants, vêtements
+  monde.js      carte de l'île, bâtiments, chemins, état du joueur
+  dessin.js     canvas et dessin (icônes, meubles, bâtiments, animaux, joueur)
+  lieux.js      placement des meubles, intérieurs, entrer et sortir
+  habitants.js  heure du jeu, demandes, dialogues, amitié
+  boutiques.js  boutique de Pépin, atelier de Laine, armoire
+  saisons.js    saisons, météo, bonhomme de neige, prix du jour
+  succes.js     carnet de succès
+  actions.js    actions du joueur (agir, pêcher, cueillir, s'asseoir, ranger)
+  boucle.js     mise à jour et rendu de chaque image
+  interface.js  panneaux (sac, demandes, encyclopédie), HUD et horloge
+  principal.js  sauvegarde, commandes, démarrage
 ```
 
 ## Lancer en local
