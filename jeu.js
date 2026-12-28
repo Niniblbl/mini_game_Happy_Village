@@ -643,10 +643,12 @@ function parler(h){
     } else lignes.push(`Dis, tu pourrais m'apporter ${q.k} × ${q.n} ? Je te donnerai ${recompense(q)} écus.`);
   } else lignes.push('Merci encore pour tout à l\'heure. Reviens demain, j\'aurai peut-être besoin de toi !');
   // une fleur par jour et par habitant fait un peu monter l'amitié (un peu plus si c'est sa couleur préférée)
-  const fl=(sel&&ITEMS[sel]&&ITEMS[sel].fleur)?sel:Object.keys(S.sac).find(n=>ITEMS[n]&&ITEMS[n].fleur&&S.sac[n]>0);
-  if(fl && S.fleurJour[h.id]!==aujourdhui()) lignes.push({t:`Oh, une ${fl.toLowerCase()} ! C'est pour moi ?`, choix:['L\'offrir','La garder'], f:i=>{
-    if(i!==0) return ['D\'accord, elle est très jolie quand même !'];
-    retirer(fl); S.fleurJour[h.id]=aujourdhui(); const fav=fl===h.fleur; bip(990); bip(1320,.12);
+  // toutes les couleurs qu'on possède (celle qu'on tient en main d'abord) : on choisit laquelle offrir
+  const fleurs=Object.keys(S.sac).filter(n=>ITEMS[n]&&ITEMS[n].fleur&&S.sac[n]>0).sort((a,b)=>(b===sel)-(a===sel));
+  if(fleurs.length && S.fleurJour[h.id]!==aujourdhui()) lignes.push({t:fleurs.length>1?'Oh, toutes ces fleurs ! Tu veux m\'en offrir une ?':`Oh, une ${fleurs[0].toLowerCase()} ! C'est pour moi ?`,
+    choix:[...fleurs.map(n=>({t:fleurs.length>1?n:'L\'offrir', col:ITEMS[n].col})), fleurs.length>1?'Aucune':'La garder'], f:i=>{
+    if(i>=fleurs.length) return [fleurs.length>1?'D\'accord, elles sont très jolies quand même !':'D\'accord, elle est très jolie quand même !'];
+    const fl=fleurs[i]; retirer(fl); S.fleurJour[h.id]=aujourdhui(); const fav=fl===h.fleur; bip(990); bip(1320,.12);
     const suite=[fav?`Ma couleur préférée ! Merci, ça me touche beaucoup !`:'Merci, elle est jolie ! Je vais la mettre dans un vase.'];
     gagnerAmitie(h,fav?.5:.25,suite); return suite; }});
   ouvrirDialogue(h.nom, lignes, h);
@@ -672,7 +674,9 @@ function montrerLigne(){
   const c=bulle.querySelector('.choix'); c.innerHTML='';
   bulle.querySelector('.suite').textContent=obj.choix?'':'Espace ▸';
   dialogue.attente=obj.choix?obj:null;
-  if(obj.choix) obj.choix.forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>repondre(i); c.appendChild(b); });
+  if(obj.choix) obj.choix.forEach((ch,i)=>{ const b=document.createElement('button'), o=typeof ch==='string'?{t:ch}:ch;
+    if(o.col){ const pt=document.createElement('span'); pt.className='pastille-c'; pt.style.background=o.col; b.appendChild(pt); }
+    b.appendChild(document.createTextNode(o.t)); b.onclick=()=>repondre(i); c.appendChild(b); });
   bip(520,.04,'triangle');
 }
 function repondre(i){ const o=dialogue.attente; dialogue.attente=null; const suite=o.f(i)||[]; dialogue.lignes.unshift(...suite); montrerLigne(); cv.focus(); }
