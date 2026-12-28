@@ -118,7 +118,7 @@ for(let n=0;n<90;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(
 // ---------- État du joueur ----------
 let S;
 const SAUV='ile-des-pommiers-v1';
-const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, garderobe:{'Pull corail':1,'Pantalon bleu':1,'Chapeau de paille':1}, tenue:{haut:'Pull corail',bas:'Pantalon bleu',chapeau:'Chapeau de paille'}, annonces:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
+const nouvelEtat = () => ({decalage:0, ecus:300, sac:{'Graines':3}, ency:{}, musee:{}, arbres:{}, sol:[], plantes:[], deco:[], tente:[], quetes:{}, amitie:{}, cadeaux:{}, garderobe:{'Pull corail':1,'Pantalon bleu':1,'Chapeau de paille':1}, tenue:{genre:'f',haut:'Pull corail',bas:'Pantalon bleu',chapeau:'Chapeau de paille'}, annonces:{}, jour:'', joueur:[TENTE[0]*T+32, (TENTE[1]+2)*T+20]});
 const aujourdhui = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 
 // ---------- Canvas ----------
@@ -447,10 +447,16 @@ function dJoueur(p,tn=S.tenue,c=g){
   c.fillStyle=vb.col; c.fillRect(x-7,y-6,5,6+Math.max(0,b)); c.fillRect(x+2,y-6,5,6+Math.max(0,-b));
   c.fillStyle=vh.col; c.beginPath(); c.ellipse(x,y-12,10,9,0,0,7); c.fill();
   c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(x-8,y-7,16,2.5);                  // côtes du pull
+  const fille=tn.genre!=='m', cheveux='#5b3a24';
+  if(fille){ c.fillStyle=cheveux; c.beginPath(); c.roundRect(x-12.5,y-31,25,p.dir===2?18:15,6); c.fill(); }      // cheveux longs, derrière la tête
   c.fillStyle='#ffd9b8'; c.beginPath(); c.arc(x,y-27,11,0,7); c.fill();
-  c.fillStyle='#5b3a24'; c.beginPath(); c.arc(x,y-30,11.5,Math.PI,0); c.fill();
+  c.fillStyle=cheveux; c.beginPath(); c.arc(x,y-30,11.5,Math.PI,0); c.fill();
   if(p.dir===2){ c.beginPath(); c.arc(x,y-28,11.5,0,7); c.fill(); }
-  else { const ox=p.dir===1?3:p.dir===3?-3:0; c.fillStyle='#2a1d14'; c.beginPath(); c.arc(x-4+ox,y-25,1.8,0,7); c.arc(x+4+ox,y-25,1.8,0,7); c.fill(); c.fillStyle='#ffb3a066'; c.beginPath(); c.arc(x-7+ox,y-21,2.5,0,7); c.arc(x+7+ox,y-21,2.5,0,7); c.fill(); }
+  else { const ox=p.dir===1?3:p.dir===3?-3:0;
+    if(fille){ c.fillStyle=cheveux; c.beginPath(); c.ellipse(x-4+ox,y-33,6,3,.3,0,7); c.ellipse(x+5+ox,y-33,5,2.6,-.3,0,7); c.fill(); }   // frange
+    else { c.fillStyle=cheveux; c.beginPath(); c.moveTo(x-11,y-31); c.lineTo(x-5,y-34); c.lineTo(x-1,y-30); c.lineTo(x+4,y-34); c.lineTo(x+11,y-31); c.lineTo(x+11,y-35); c.lineTo(x-11,y-35); c.fill(); }   // mèches courtes
+    c.fillStyle='#2a1d14'; c.beginPath(); c.arc(x-4+ox,y-25,1.8,0,7); c.arc(x+4+ox,y-25,1.8,0,7); c.fill();
+    c.fillStyle='#ffb3a066'; c.beginPath(); c.arc(x-7+ox,y-21,2.5,0,7); c.arc(x+7+ox,y-21,2.5,0,7); c.fill(); }
   dChapeau(c,x,y,tn.chapeau,p.dir);
 }
 function dChapeau(c,x,y,n,dir){
@@ -696,7 +702,7 @@ function ouvrirAtelier(){
 // ---------- Armoire : se changer ----------
 function ouvrirArmoire(idx){
   fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton armoire</h2><p class="info" aria-live="polite">Choisis ta tenue : elle change tout de suite.</p>
-  <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div>${TYPES_VET.map(([t,nom])=>{
+  <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div><h3>Personnage</h3><div class="habits">${[['f','Féminin'],['m','Masculin']].map(([n,nom])=>`<button class="habit${(S.tenue.genre||'f')===n?' on':''}" data-t="genre" data-n="${n}"><canvas width="96" height="112"></canvas><span>${nom}</span></button>`).join('')}</div>${TYPES_VET.map(([t,nom])=>{
     const liste=Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && S.garderobe[n]);
     if(t==='chapeau') liste.push('');
     return `<h3>${nom}</h3><div class="habits">${liste.map(n=>`<button class="habit${S.tenue[t]===n?' on':''}" data-t="${t}" data-n="${n}"><canvas width="96" height="112"></canvas><span>${n||'Sans chapeau'}</span></button>`).join('')}</div>`; }).join('')}
@@ -757,8 +763,10 @@ function agir(){
   if(o && (o.k==='arbre'||o.k==='palmier')){
     const st=S.arbres[k]||{n:3};
     if(st.n>0){ const n=o.k==='arbre'?'Pomme':'Noix de coco', q=Math.min(st.n,o.k==='arbre'?3:2);
-      for(let i=0;i<q;i++) S.sol.push({n, x:tx*T+16+(i-1)*14, y:ty*T+T+12+(i%2)*6});
-      S.arbres[k]={n:0,t:Date.now()}; toast('Ça tombe de l\'arbre !'); bip(330,.1,'triangle'); sauver();
+      const cases=caseslibresAutour(tx,ty).slice(0,q);
+      if(!cases.length){ toast('Les fruits ne peuvent tomber nulle part ici…'); }
+      else { cases.forEach(([a,b],i)=>S.sol.push({n, x:a*T+16+(i%2?5:-5), y:b*T+18}));
+        S.arbres[k]={n:0,t:Date.now()}; toast('Ça tombe de l\'arbre !'); bip(330,.1,'triangle'); sauver(); }
     } else toast('Plus rien pour l\'instant. Ça repousse vite !');
     secousse=performance.now(); arbreSecoue=k; return;
   }
@@ -828,6 +836,12 @@ function armoireDevant(){
   if(J.dir===1||J.dir===3) cases.push([Math.floor(fx/T),Math.floor((fy-14)/T)]);
   for(const [a,b] of cases){ const i=S.tente.findIndex(d=>d.n==='Armoire'&&couvre(d,a,b)); if(i>=0) return i; }
   return -1;
+}
+// Cases où un fruit peut tomber autour d'un arbre : sable ou herbe, sans arbre, rocher, bâtiment ni meuble (jamais dans l'eau)
+function caseslibresAutour(tx,ty){
+  return [[0,1],[-1,1],[1,1],[-1,0],[1,0],[0,2],[-1,-1],[1,-1],[0,-1]].map(([i,j])=>[tx+i,ty+j]).filter(([x,y])=>{
+    if(x<0||y<0||x>=W||y>=H) return false; const k=id(x,y);
+    return (sol[k]===1||sol[k]===2) && !objet[k] && !bati[k] && !S.deco.some(d=>couvre(d,x,y)&&!traversable(d)); });
 }
 let secousse=0, arbreSecoue=-1;
 
@@ -1085,6 +1099,7 @@ function demarrer(data){
   S=Object.assign(nouvelEtat(), charge||{});
   S.deco=S.deco.filter(d=>{ const [w,h]=dims(d); for(let j=d.y;j<d.y+h;j++) for(let i=d.x;i<d.x+w;i++) if(bati[id(i,j)]){ S.sac[d.n]=(S.sac[d.n]||0)+1; return false; } return true; });
   S.plantes=S.plantes.filter(p=>!bati[id(p.x,p.y)]);
+  S.sol=S.sol.filter(o=>{ const s=sol[id(Math.floor(o.x/T),Math.floor(o.y/T))]; return s===1||s===2; });
   [J.x,J.y]=S.joueur; if(bloque(J.x,J.y)){ J.x=TENTE[0]*T+32; J.y=(TENTE[1]+2)*T+20; }
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
   dessinerFond(); nouvelleJournee(); majSac(); majQuetes(); majEncy(); majHud();
