@@ -26,8 +26,10 @@ function agir(){
     if(chezSoi(hb)) entrer(hb.id); else if(aLaFete(hb)){ toast(`Toc toc… ${hb.nom} est à la fête d'anniversaire de ${fete().nom} !`); bip(260,.08,'triangle'); } else { toast(`Toc toc… ${hb.nom} n'est pas là. À la maison de ${fmtH(a)} à ${fmtH(z)}.`); bip(260,.08,'triangle'); }
     return; }
   const gi=S.sol.findIndex(o=>Math.hypot(o.x-fx,o.y-fy)<22 || Math.hypot(o.x-J.x,o.y-(J.y-4))<18);
+  if(gi>=0 && !peutPrendre(S.sol[gi].n)){ sacPlein(); return; }
   if(gi>=0){ const o=S.sol.splice(gi,1)[0]; ajouter(o.n); if(ITEMS[o.n].c==='mer') compter('ramasses'); toast('Tu as ramassé : '+o.n); bip(760); bip(1020,.06); return; }
   const bi=insectes.findIndex(b=>Math.hypot(b.x-fx,b.y-fy)<34);
+  if(bi>=0 && !peutPrendre(insectes[bi].n)){ sacPlein('Pas de place pour cet insecte.'); return; }
   if(bi>=0){ const b=insectes[bi]; const rare=ITEMS[b.n].p<3; if(alea()<(rare?.6:.85)){ insectes.splice(bi,1); ajouter(b.n); compterPrise(b.n); toast((ITEMS[b.n].rare?'Incroyable, une créature rare ! ':'')+'Attrapé : '+b.n+' !'); if(ITEMS[b.n].rare) bip(1560,.25); bip(660); bip(990,.12); } else { b.vx*=3; b.vy=-60; toast('Raté… il s\'est envolé !'); bip(220); } return; }
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T), k=id(tx,ty), o=objet[k];
   if(o && (o.k==='arbre'||o.k==='palmier')){
@@ -44,11 +46,13 @@ function agir(){
   if(o && o.k==='bonhomme'){ toast('Un bonhomme de neige tout rond, avec une écharpe rouge !'); bip(700,.05,'triangle'); return; }
   const di=objetSous(S.deco,tx,ty);
   if(di>=0 && SIEGES[S.deco[di].n]){ asseoir(siegeDevant()||{d:S.deco[di],kind:SIEGES[S.deco[di].n]}); return; }
+  if(di>=0 && S.deco[di].n==='Coffre'){ ouvrirCoffre(); return; }
+  if(di>=0 && !sel && !peutPrendre(S.deco[di].n)){ sacPlein(); return; }
   if(di>=0 && !sel){ const d=S.deco.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
   const pi=S.plantes.findIndex(p=>p.x===tx&&p.y===ty);
   if(pi>=0){ const p=S.plantes[pi];
     if(Date.now()-p.t<120000){ toast('Elle pousse… patience !'); return; }
-    const n=FLEUR_DE[p.c]||'Fleur rose'; S.plantes.splice(pi,1); ajouter(n); compter('fleursCueillies'); toast(`Tu as cueilli une ${n.toLowerCase()} !`); toast('Pose-la en vase ou offre-la à un habitant.'); bip(880,.06); bip(1180,.08); return; }
+    const n=FLEUR_DE[p.c]||'Fleur rose'; if(!peutPrendre(n)){ sacPlein('La fleur reste dans ton jardin.'); return; } S.plantes.splice(pi,1); ajouter(n); compter('fleursCueillies'); toast(`Tu as cueilli une ${n.toLowerCase()} !`); toast('Pose-la en vase ou offre-la à un habitant.'); bip(880,.06); bip(1180,.08); return; }
   if(sol[k]===0||sol[k]===3){ commencerPeche(fx,fy,sol[k]===0?'mer':'mare'); return; }
   if(sel && ITEMS[sel].c==='deco'){
     const n=sel, e=emplacement(n,tx,ty);
@@ -91,7 +95,9 @@ function agirInterieur(){
     const di=objetSous(S.tente,tx,ty), ai=armoireDevant();
     // face à l'armoire, E ouvre toujours la garde-robe (même avec un objet en main) ; on la range depuis la garde-robe
     if(ai>=0 && (di<0 || di===ai)){ ouvrirArmoire(ai); return; }
+    if(di>=0 && S.tente[di].n==='Coffre'){ ouvrirCoffre(); return; }
     if(di>=0 && SIEGES[S.tente[di].n]){ asseoir({d:S.tente[di],kind:SIEGES[S.tente[di].n]}); return; }
+    if(di>=0 && !sel && !peutPrendre(S.tente[di].n)){ sacPlein(); return; }
     if(di>=0 && !sel){ const d=S.tente.splice(di,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); return; }
     if(sel && ITEMS[sel].c==='deco'){
       const n=sel, e=emplacement(n,tx,ty);
@@ -147,6 +153,7 @@ function ranger(){
   const [fx,fy]=devant(), tx=Math.floor(fx/T), ty=Math.floor(fy/T), liste=scene==='tente'?S.tente:scene==='ile'?S.deco:null;
   const i=liste?objetSous(liste,tx,ty):-1;
   if(i<0){ toast(liste?'Rien à ranger ici.':'Ce n\'est pas chez toi, on ne range rien !'); return; }
+  if(!peutPrendre(liste[i].n)){ sacPlein(); return; }
   const d=liste.splice(i,1)[0]; ajouter(d.n); toast('Rangé dans le sac : '+d.n); bip(500,.06); sauver();
 }
 // le joueur assis ou allongé
@@ -173,6 +180,7 @@ function texteAide(){
   if(fenOuverte()||dialogue||peche||introOuverte()) return '';
   if(J.pose) return 'E : se lever';
   if(armoireDevant()>=0) return 'E : se changer';
+  if(coffreDevant()>=0) return 'E : ouvrir le coffre'+(tactile?' · appui long : ranger':' · R : ranger');
   const s=siegeDevant(); if(!s) return '';
   return (s.kind==='lit'?'E : s\'allonger':'E : s\'asseoir')+(s.rangeable?(tactile?' · appui long : ranger':' · R : ranger'):'');
 }
@@ -190,5 +198,5 @@ function attraperPoisson(){
   const h=heure(), liste=Object.keys(ITEMS).filter(n=>{ const it=ITEMS[n]; if(it.hab!==peche.hab) return false; const [a,b]=it.h; return ((h>=a&&h<b)||(h+24>=a&&h+24<b)) && creaturePossible(it); });
   let tot=liste.reduce((s,n)=>s+ITEMS[n].p,0), r=alea()*tot, n=liste[0];
   for(const m of liste){ r-=ITEMS[m].p; if(r<=0){ n=m; break; } }
-  peche=null; ajouter(n); compterPrise(n); toast((ITEMS[n].rare?'Incroyable, un poisson rare ! ':'')+`Tu as pêché : ${n} !`); if(ITEMS[n].rare) bip(1560,.25); bip(660); bip(880,.1); bip(1320,.2);
+  peche=null; if(!peutPrendre(n)){ sacPlein(`Tu relâches ${n.toLowerCase()==='raie'?'la raie':'le poisson'} dans l'eau.`); return; } ajouter(n); compterPrise(n); toast((ITEMS[n].rare?'Incroyable, un poisson rare ! ':'')+`Tu as pêché : ${n} !`); if(ITEMS[n].rare) bip(1560,.25); bip(660); bip(880,.1); bip(1320,.2);
 }

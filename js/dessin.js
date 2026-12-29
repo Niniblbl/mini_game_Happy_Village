@@ -99,6 +99,12 @@ const rr=(c,x,y,w,h,r)=>{ c.beginPath(); c.roundRect(x,y,w,h,r); };
 const coeur=(c,cx,cy,s)=>{ c.beginPath(); c.moveTo(cx,cy+s*.5); c.bezierCurveTo(cx-s*1.1,cy-s*.1,cx-s*.5,cy-s*.85,cx,cy-s*.35); c.bezierCurveTo(cx+s*.5,cy-s*.85,cx+s*1.1,cy-s*.1,cx,cy+s*.5); c.closePath(); };
 const nuage=(c,x,y,s,col)=>{ c.fillStyle=col; [[-.5,0,.42],[0,-.22,.55],[.55,0,.4],[0,.12,.42]].forEach(([a,b,r])=>{ c.beginPath(); c.arc(x+a*s,y+b*s,r*s,0,7); c.fill(); }); };
 const MEUBLE = {
+  coffre(c,x,y,w,h,col,o){
+    c.fillStyle=col; rr(c,x+3,y+6,w-6,h-8,4); c.fill();
+    c.fillStyle=fonce(col,.8); rr(c,x+2,y-4,w-4,13,[8,8,2,2]); c.fill();                  // couvercle bombé
+    c.fillStyle='#d9b45a'; c.fillRect(x+7,y-4,4,h-6); c.fillRect(x+w-11,y-4,4,h-6);        // ferrures
+    c.fillStyle='#ffd34d'; rr(c,x+w/2-4,y+4,8,9,2); c.fill(); c.fillStyle='#8a5a36'; c.fillRect(x+w/2-1,y+7,2,4);
+  },
   lit(c,x,y,w,h,col,o){
     c.fillStyle='#8a5a3c'; rr(c,x+3,y-14,w-6,20,6); c.fill();
     if(o.coeur){ c.fillStyle=col; coeur(c,x+w/2,y-5,9); c.fill(); }

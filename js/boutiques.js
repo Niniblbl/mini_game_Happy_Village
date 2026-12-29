@@ -12,7 +12,7 @@ function ouvrirBoutique(){
   fen.querySelectorAll('canvas').forEach(c=>{ const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,0,0,32); });
   fen.style.display='block';
   fen.querySelector('#b-ferme').onclick=fermerBoutique;
-  fen.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const n=b.dataset.a; if(S.ecus<ITEMS[n].prix){ infoFen('Pas assez d\'écus…'); bip(200); return; } S.ecus-=ITEMS[n].prix; ajouter(n); bip(990); majHud(); ouvrirBoutique(); infoFen(n+' acheté(e) ! Il est dans ton sac.'); });
+  fen.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const n=b.dataset.a; if(S.ecus<ITEMS[n].prix){ infoFen('Pas assez d\'écus…'); bip(200); return; } if(!peutPrendre(n)){ infoFen('Ton sac est plein ! Vends quelque chose ou range des objets dans un coffre.'); bip(180); return; } S.ecus-=ITEMS[n].prix; ajouter(n); bip(990); majHud(); ouvrirBoutique(); infoFen(n+' acheté(e) ! Il est dans ton sac.'); });
   fen.querySelectorAll('[data-v],[data-t]').forEach(b=>b.onclick=()=>{ const n=b.dataset.v||b.dataset.t, q=b.dataset.t?S.sac[n]:1; const gain=prixVente(n)*q; S.ecus+=gain; retirer(n,q); bip(1180); majHud(); ouvrirBoutique(); infoFen(`Vendu : ${n}${q>1?' × '+q:''} pour ${gain} écus.`); compter('ventes',gain); });
   fen.querySelector('#b-ferme').focus();
 }
@@ -51,8 +51,36 @@ function ouvrirArmoire(idx){
   apercu(fen.querySelector('#ap-grand'),S.tenue);
   fen.querySelectorAll('.habit').forEach(b=>{ apercu(b.querySelector('canvas'),{...S.tenue,[b.dataset.t]:b.dataset.n});
     b.onclick=()=>{ S.tenue[b.dataset.t]=b.dataset.n; bip(700,.05,'triangle'); sauver(); ouvrirArmoire(idx); fen.querySelector(`.habit[data-t="${b.dataset.t}"][data-n="${b.dataset.n}"]`).focus(); }; });
-  fen.querySelector('#b-ranger-armoire').onclick=()=>{ const d=S.tente.splice(idx,1)[0]; ajouter(d.n); fermerBoutique(); toast('Rangé dans le sac : '+d.n); };
+  fen.querySelector('#b-ranger-armoire').onclick=()=>{ if(!peutPrendre('Armoire')){ infoFen('Ton sac est plein, l\'armoire ne rentre pas.'); return; } const d=S.tente.splice(idx,1)[0]; ajouter(d.n); fermerBoutique(); toast('Rangé dans le sac : '+d.n); };
   fen.style.display='block';
   fen.querySelector('#b-ferme').onclick=fermerBoutique;
   if(!document.activeElement||!fen.contains(document.activeElement)) fen.querySelector('#b-ferme').focus();
+}
+
+// ---------- Coffre : stocker ce qu'on a en poche ----------
+// tous les coffres partagent le même contenu (S.coffre), qu'ils soient dans la tente ou dehors
+const CAPACITE_COFFRE=40;
+const sortesCoffre=()=>Object.keys(S.coffre).filter(n=>S.coffre[n]>0).length;
+function coffreDevant(){
+  const liste=scene==='tente'?S.tente:scene==='ile'?S.deco:null; if(!liste) return -1;
+  const [fx,fy]=devant(), i=objetSous(liste,Math.floor(fx/T),Math.floor(fy/T));
+  return i>=0 && liste[i].n==='Coffre' ? i : -1;
+}
+function ouvrirCoffre(){
+  S.coffre=S.coffre||{};
+  const sac=Object.keys(S.sac).filter(n=>S.sac[n]>0), cof=Object.keys(S.coffre).filter(n=>S.coffre[n]>0).sort();
+  const ligne=(n,q,sens)=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n} × ${q}</span><span class="btns"><button data-${sens}="${n}" data-q="1">${sens==='ranger'?'1 →':'← 1'}</button>${q>1?`<button data-${sens}="${n}" data-q="tout">${sens==='ranger'?'Tout →':'← Tout'}</button>`:''}</span></div>`;
+  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton coffre</h2>
+  <p>Range ici ce que tu veux garder sans le porter sur toi. Tous tes coffres partagent le même contenu.</p><p class="info" aria-live="polite"></p>
+  <div class="cols coffre"><div><h3>Ton sac <small>(${sortesSac()}/${CAPACITE_SAC})</small></h3>${sac.length?sac.map(n=>ligne(n,S.sac[n],'ranger')).join(''):'<p><small>Ton sac est vide.</small></p>'}</div>
+  <div><h3>Le coffre <small>(${sortesCoffre()}/${CAPACITE_COFFRE})</small></h3>${cof.length?cof.map(n=>ligne(n,S.coffre[n],'prendre')).join(''):'<p><small>Le coffre est vide.</small></p>'}</div></div>`;
+  fen.querySelectorAll('canvas[data-i]').forEach(c=>{ const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,0,0,32); });
+  fen.style.display='block'; fen.querySelector('#b-ferme').onclick=fermerBoutique;
+  fen.querySelectorAll('[data-ranger]').forEach(b=>b.onclick=()=>{ const n=b.dataset.ranger, q=b.dataset.q==='tout'?S.sac[n]:1;
+    if(!(S.coffre[n]>0) && sortesCoffre()>=CAPACITE_COFFRE){ infoFen('Le coffre est plein !'); bip(180); return; }
+    retirer(n,q); S.coffre[n]=(S.coffre[n]||0)+q; bip(620,.05); sauver(); ouvrirCoffre(); infoFen(`Rangé dans le coffre : ${n}${q>1?' × '+q:''}.`); });
+  fen.querySelectorAll('[data-prendre]').forEach(b=>b.onclick=()=>{ const n=b.dataset.prendre, q=b.dataset.q==='tout'?S.coffre[n]:1;
+    if(!peutPrendre(n)){ infoFen('Ton sac est plein ! Range d\'abord quelque chose dans le coffre.'); bip(180); return; }
+    S.coffre[n]-=q; if(S.coffre[n]<=0) delete S.coffre[n]; ajouter(n,q); bip(820,.05); sauver(); ouvrirCoffre(); infoFen(`Pris dans le coffre : ${n}${q>1?' × '+q:''}.`); });
+  const premier=fen.querySelector('.ligne button')||fen.querySelector('#b-ferme'); premier.focus();
 }

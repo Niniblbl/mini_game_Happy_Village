@@ -20,7 +20,9 @@ const elSac=document.getElementById('sac'), elNom=document.getElementById('nom-o
 function majSac(){
   const noms=Object.keys(S.sac).filter(n=>S.sac[n]>0);
   const cases=[];
-  for(let i=0;i<15;i++){ const n=noms[i]; cases.push(n?`<button class="case${sel===n?' sel':''}" data-n="${n}" aria-label="${n}, ${S.sac[n]}"><canvas width="64" height="64"></canvas><i>${S.sac[n]}</i></button>`:'<div class="case"></div>'); }
+  document.getElementById('sac-places').textContent=`${noms.length}/${CAPACITE_SAC}`+(noms.length>CAPACITE_SAC?' · ton sac déborde !':noms.length===CAPACITE_SAC?' · plein':'');
+  document.getElementById('sac-places').className=noms.length>=CAPACITE_SAC?'plein':'';
+  for(let i=0;i<Math.max(CAPACITE_SAC,noms.length);i++){ const n=noms[i]; cases.push(n?`<button class="case${sel===n?' sel':''}" data-n="${n}" aria-label="${n}, ${S.sac[n]}"><canvas width="64" height="64"></canvas><i>${S.sac[n]}</i></button>`:'<div class="case"></div>'); }
   elSac.innerHTML=cases.join('');
   elSac.querySelectorAll('button').forEach(b=>{ const c=b.querySelector('canvas').getContext('2d'); c.scale(2,2); icone(c,b.dataset.n,0,0,32);
     b.onclick=()=>{ const n=b.dataset.n, it=ITEMS[n]; const choisi = (it.c==='graine'||it.c==='deco'||it.c==='papier') && sel!==n; sel = choisi ? n : null; majSac();

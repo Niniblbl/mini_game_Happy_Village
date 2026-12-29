@@ -61,5 +61,14 @@ function toast(t){ messages.push({t, fin:performance.now()+2600}); }
 let ctxAudio=null;
 function bip(f,d=.08,type='sine'){ try{ ctxAudio=ctxAudio||new AudioContext(); const o=ctxAudio.createOscillator(), v=ctxAudio.createGain(); o.type=type; o.frequency.value=f; v.gain.value=.06; v.gain.exponentialRampToValueAtTime(.001,ctxAudio.currentTime+d); o.connect(v).connect(ctxAudio.destination); o.start(); o.stop(ctxAudio.currentTime+d); }catch(e){} }
 
-function ajouter(n,q=1){ S.sac[n]=(S.sac[n]||0)+q; if(ENCY.includes(n) && !S.ency[n]){ S.ency[n]=1; toast('Nouveau dans l\'encyclopédie : '+n+' !'); } majSac(); majEncy(); majQuetes(); sauver(); }
+// ---------- Place dans le sac ----------
+// le sac contient 15 sortes d'objets (chaque case empile autant d'exemplaires qu'on veut)
+const CAPACITE_SAC=15;
+const sortesSac=()=>Object.keys(S.sac).filter(n=>S.sac[n]>0).length;
+const peutPrendre=n=>S.sac[n]>0 || sortesSac()<CAPACITE_SAC;
+function sacPlein(quoi){ toast('Ton sac est plein ! '+(quoi||'Vends des objets chez Pépin ou range-les dans un coffre.')); bip(180,.12,'square'); }
+function ajouter(n,q=1){
+  const nouveau=!(S.sac[n]>0); S.sac[n]=(S.sac[n]||0)+q; if(ENCY.includes(n) && !S.ency[n]){ S.ency[n]=1; toast('Nouveau dans l\'encyclopédie : '+n+' !'); } majSac(); majEncy(); majQuetes(); sauver();
+  if(nouveau && sortesSac()===CAPACITE_SAC) toast(`Ton sac est maintenant plein (${CAPACITE_SAC}/${CAPACITE_SAC}) !`);
+  else if(nouveau && sortesSac()>CAPACITE_SAC) toast('Ton sac déborde ! Range des objets dans un coffre ou vends-en chez Pépin.'); }
 function retirer(n,q=1){ S.sac[n]-=q; if(S.sac[n]<=0){ delete S.sac[n]; if(sel===n) sel=null; } majSac(); majQuetes(); sauver(); }

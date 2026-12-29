@@ -41,7 +41,7 @@ function demarrer(data){
   S.sol=S.sol.filter(o=>{ const s=sol[id(Math.floor(o.x/T),Math.floor(o.y/T))]; return s===1||s===2; });
   [J.x,J.y]=S.joueur; if(bloque(J.x,J.y)){ J.x=TENTE[0]*T+32; J.y=(TENTE[1]+2)*T+20; }
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
-  S.stats=S.stats||{}; S.succes=S.succes||{};
+  S.stats=S.stats||{}; S.succes=S.succes||{}; S.coffre=S.coffre||{};
   majBonhomme(); dessinerFond(); nouvelleJournee(); majSac(); majQuetes(); majEncy(); majHud(); verifierSucces();
   const intro=document.getElementById('p-intro'); intro.style.display='block';
   intro.querySelectorAll('canvas[data-i]').forEach(c=>{ c.width=c.height=68; const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,1,1,32); });

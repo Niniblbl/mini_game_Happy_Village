@@ -38,6 +38,7 @@
       <p class="touches"><span><kbd>←↑→↓</kbd> bouger</span><span><kbd>E</kbd> agir</span><span><kbd>Maj</kbd> courir</span><span><kbd>I</kbd> sac</span></p>
       <details class="astuces"><summary>Quelques astuces</summary>
         <ul>
+          <li>Ton sac contient 15 sortes d'objets : achète un coffre chez Pépin pour ranger le reste.</li>
           <li>Prends un meuble ou des graines dans le sac, puis <kbd>E</kbd> pour le poser. <kbd>R</kbd> (ou appui long sur A) range le meuble devant toi.</li>
           <li><kbd>E</kbd> face à une chaise, un fauteuil ou un banc pour t'asseoir, face à ton lit pour t'allonger.</li>
           <li>Une fleur épanouie se cueille avec <kbd>E</kbd> : pose-la en vase ou offre-la à un habitant (une par jour) pour gagner un peu d'amitié.</li>
@@ -57,7 +58,7 @@
       <button id="b-succes" aria-label="Carnet de succès (J)" title="Carnet de succès (J)"><svg viewBox="0 0 32 32"><path d="M16 4l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L16 22.6 8.8 26.4l1.4-8.1-5.9-5.7 8.1-1.2z" fill="#ffd34d" stroke="#c49a2a" stroke-width="2" stroke-linejoin="round"/></svg><span class="pastille" id="pastille-s"></span></button>
       <button id="b-ency" aria-label="Encyclopédie (P)" title="Encyclopédie (P)"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8"><path d="M14 9c-4-6-11-4-10 1s6 6 10 4z" fill="#8fd0ff"/><path d="M18 9c4-6 11-4 10 1s-6 6-10 4z" fill="#8fd0ff"/><path d="M16 6v12" stroke-width="2.4"/><path d="M5 24c3-4 9-4 13 0-4 4-10 4-13 0z" fill="#f6b26b"/><path d="M18 24l5-3v6z" fill="#f6b26b"/></svg></button>
     </div>
-    <div class="fen pop" id="p-sac" role="dialog" aria-label="Sac"><button class="ferme">Fermer</button><h2>Sac</h2><div id="sac"></div><div id="nom-objet"></div></div>
+    <div class="fen pop" id="p-sac" role="dialog" aria-label="Sac"><button class="ferme">Fermer</button><h2>Sac <small id="sac-places"></small></h2><div id="sac"></div><div id="nom-objet"></div></div>
     <div class="fen pop" id="p-quetes" role="dialog" aria-label="Demandes des habitants"><button class="ferme">Fermer</button><h2>Demandes des habitants</h2><div id="quetes"></div></div>
     <div class="fen pop" id="p-ency" role="dialog" aria-label="Encyclopédie"><button class="ferme">Fermer</button><h2>Encyclopédie <span id="ency-compte"></span></h2><div class="barre"><div id="ency-barre"></div></div><div class="ency" id="ency"></div></div>
     <div class="fen pop" id="p-succes" role="dialog" aria-label="Carnet de succès"><button class="ferme">Fermer</button><h2>Carnet de succès <span id="succes-compte"></span></h2><div class="barre"><div id="succes-barre"></div></div><div id="succes"></div></div>

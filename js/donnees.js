@@ -34,7 +34,7 @@ const ITEMS = {
   'Fleur rose':{v:60,c:'deco',col:'#ff8fb1',fleur:1}, 'Fleur violette':{v:60,c:'deco',col:'#b9a3ff',fleur:1}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},
   // Meubles (m = dessin utilisé, ns = on peut marcher dessus)
   'Lit':{v:600,c:'deco',m:'lit',col:'#7fb6d9',prix:1200}, 'Chaise':{v:150,c:'deco',m:'chaise',col:'#c48a52',prix:300},
-  'Armoire':{v:450,c:'deco',m:'armoire',col:'#b07b4f',prix:900}, 'Table':{v:250,c:'deco',m:'table',col:'#d1a06a',prix:500},
+  'Armoire':{v:450,c:'deco',m:'armoire',col:'#b07b4f',prix:900}, 'Coffre':{v:250,c:'deco',m:'coffre',col:'#a0683a',prix:1000}, 'Table':{v:250,c:'deco',m:'table',col:'#d1a06a',prix:500},
   'Tapis':{v:200,c:'deco',m:'tapis',col:'#f2a65a',prix:400,ns:1}, 'Lampe':{v:220,c:'deco',m:'lampe',col:'#ffd27a',prix:450},
   'Étagère':{v:300,c:'deco',m:'etagere',col:'#a0704a',prix:600}, 'Fauteuil':{v:350,c:'deco',m:'fauteuil',col:'#d96f6f',prix:700}
 };

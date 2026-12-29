@@ -85,6 +85,7 @@ function ouvrirGribouille(){
   fen.style.display='block'; fen.querySelector('#b-ferme').onclick=fermerBoutique; fen.querySelector('#b-ferme').focus();
   fen.querySelectorAll('[data-acheter]').forEach(b=>b.onclick=()=>{ const n=b.dataset.acheter, prix=PAPIERS[n].prix;
     if(S.ecus<prix){ infoFen('Pas assez d\'écus…'); bip(200); return; }
+    if(!peutPrendre('Papier peint '+n)){ infoFen('Ton sac est plein ! Vends quelque chose ou range des objets dans un coffre.'); bip(180); return; }
     S.ecus-=prix; ajouter('Papier peint '+n); bip(990); majHud(); sauver(); ouvrirGribouille(); infoFen(`${n} est dans ton sac. Prends-le en main dans ta tente et appuie sur E pour le poser !`); });
 }
 
