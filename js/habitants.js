@@ -19,6 +19,7 @@ function recompense(q){ return Math.round(ITEMS[q.n].v*q.k*1.5/10)*10+50; }
 function parler(h){
   const nuit=obscurite()>.3, q=quetePour(h), lignes=[];
   lignes.push(nuit? h.nuit[0] : h.lignes[Math.floor(alea()*h.lignes.length)]);
+  lignes.push(...lignesVie(h));
   if(q && !q.fait){
     if((S.sac[q.n]||0)>=q.k){
       lignes.push({t:`Oh ! Tu as ${q.k} × ${q.n} ? C'est exactement ce qu'il me fallait !`, choix:['Les donner','Pas encore'], f:i=>{

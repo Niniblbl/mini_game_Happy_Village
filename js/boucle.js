@@ -29,10 +29,11 @@ function maj(dt,t){
         else { hi.ix=nx; hi.iy=ny; hi.ipas+=dt*10; hi.idir=Math.abs(ex)>Math.abs(ey)?(ex>0?1:3):(ey>0?0:2); } } }
   }
   // habitants
+  majDiscussions(dt);
   habs.forEach(h=>{
     if(absent(h) || (dialogue && dialogue.qui && dialogue.qui.id===h.id)) return;
     if(h.pause>0){ h.pause-=dt; return; }
-    if(!h.cible){ h.cible=[(h.maison[0]+1.5+(alea()*8-4))*T, (h.maison[1]+3+(alea()*6-2))*T]; }
+    if(!h.cible){ h.cible=cibleBalade(h); }
     const ex=h.cible[0]-h.x, ey=h.cible[1]-h.y, d=Math.hypot(ex,ey);
     if(d<4){ h.cible=null; h.pause=1+alea()*4; return; }
     const v=38*dt, nx=h.x+ex/d*v, ny=h.y+ey/d*v;
@@ -100,9 +101,12 @@ function rendu(t){
   const nuit=obscurite();
   batiments.forEach(b=>liste.push({y:(b.y+b.h)*T,f:()=>dBatiment(b,nuit)}));
   S.deco.filter(d=>!traversable(d)).forEach(d=>liste.push({y:(d.y+dims(d)[1])*T-4,f:()=>dDeco(d)}));
+  if(gribouilleLa()) liste.push({y:POS_GRIBOUILLE[1],f:dGribouille});
+  { const kb=bouteilleDuJour(); if(kb>=0) liste.push({y:Math.floor(kb/W)*T+20,f:()=>dBouteille(kb,t)}); }
   habs.filter(h=>!absent(h)).forEach(h=>liste.push({y:h.y,f:()=>{ dAnimal(h.x,h.y,h,h.dir,h.pas); if(Math.hypot(h.x-J.x,h.y-J.y)<70){ g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.x-w/2,h.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.x,h.y-49); } }}));
   liste.push(J.pose?{y:J.pose.cle,f:dPose}:{y:J.y,f:()=>dJoueur(J)});
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  dDiscussion();
   dAide(0);
   insectes.forEach(b=>dInsecte(b,s));
   g.restore();

@@ -28,6 +28,7 @@ const ITEMS = {
   'Graines':{v:20,c:'graine',col:'#b5874a',prix:80}, 'Lanterne':{v:300,c:'deco',col:'#ffcf5a',prix:600},
   'Banc':{v:200,c:'deco',col:'#a06a3b',prix:400}, 'Théière':{v:500,c:'deco',col:'#7bb6a4'},
   'Plante en pot':{v:500,c:'deco',col:'#4f9a4a'},
+  'Ballon':{v:200,c:'deco',col:'#ff7a59'},   // souvenir d'une fête d'anniversaire
   // Fleurs cueillies dans le jardin : on les pose en vase (dehors ou dans la tente) ou on les offre aux habitants
   'Fleur rouge':{v:60,c:'deco',col:'#ff5a6b',fleur:1}, 'Fleur jaune':{v:60,c:'deco',col:'#ffd34d',fleur:1}, 'Fleur blanche':{v:60,c:'deco',col:'#ffffff',fleur:1},
   'Fleur rose':{v:60,c:'deco',col:'#ff8fb1',fleur:1}, 'Fleur violette':{v:60,c:'deco',col:'#b9a3ff',fleur:1}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},

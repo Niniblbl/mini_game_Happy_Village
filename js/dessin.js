@@ -80,6 +80,9 @@ function icone(c,n,x,y,s){
   else if(n==='Lanterne'){ c.fillStyle='#5b4a3a'; c.fillRect(14,3,4,4); c.fillStyle=col; c.fillRect(9,8,14,16); c.strokeRect(9,8,14,16); c.fillStyle='#5b4a3a'; c.fillRect(7,24,18,4); }
   else if(n==='Banc'){ c.fillStyle=col; c.fillRect(3,12,26,6); c.fillRect(3,20,26,4); c.fillStyle='#5b3a22'; c.fillRect(5,24,3,6); c.fillRect(24,24,3,6); }
   else if(n==='Théière'){ rond(15,19,9,col); c.fillStyle=col; c.fillRect(23,14,7,3); c.fillRect(12,8,6,3); c.strokeStyle='#5c8f81'; c.beginPath(); c.arc(5,19,4,1.6,4.7); c.stroke(); }
+  else if(it.c==='papier'){ const p=PAPIERS[it.papier]; c.fillStyle=p.mur; c.beginPath(); c.roundRect(7,6,18,22,3); c.fill(); c.stroke(); c.fillStyle=p.mur2; c.fillRect(8,11,16,3); c.fillRect(8,19,16,3);
+    c.fillStyle=p.mur; c.beginPath(); c.ellipse(16,6,9,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(60,40,20,.35)'; c.beginPath(); c.ellipse(16,6,3,1.2,0,0,7); c.fill(); }
+  else if(n==='Ballon'){ c.strokeStyle='#8a6a3a'; c.lineWidth=1.5; c.beginPath(); c.moveTo(16,22); c.quadraticCurveTo(13,26,17,31); c.stroke(); c.fillStyle=col; c.beginPath(); c.ellipse(16,13,9,11,0,0,7); c.fill(); c.strokeStyle='rgba(60,40,20,.55)'; c.stroke(); c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(12.5,9,2.5,4,-.4,0,7); c.fill(); }
   else if(it.fleur){ c.strokeStyle='#4f9a3a'; c.lineWidth=2; c.beginPath(); c.moveTo(16,22); c.lineTo(16,10); c.moveTo(16,18); c.lineTo(10,13); c.moveTo(16,17); c.lineTo(22,12); c.stroke();
     c.fillStyle='#5cae45'; c.beginPath(); c.ellipse(12,17,3,1.6,-.6,0,7); c.fill();
     [[16,8,4.2],[10,12,3.2],[22,11,3.2]].forEach(([a,b,r])=>{ c.fillStyle=col; for(let k=0;k<5;k++){ const an=k*1.256; c.beginPath(); c.arc(a+Math.cos(an)*r*.8,b+Math.sin(an)*r*.8,r*.6,0,7); c.fill(); } c.fillStyle='#ffcf33'; c.beginPath(); c.arc(a,b,r*.4,0,7); c.fill(); });
@@ -313,6 +316,7 @@ function dAnimal(x,y,a,dir,pas){
   const b=Math.sin(pas)*2;
   if(a.esp==='herisson'){ g.fillStyle='#5e3a24'; for(let i=0;i<7;i++){const an=Math.PI+.2+i*.45; g.beginPath(); g.moveTo(x+Math.cos(an)*8,y-16+Math.sin(an)*8); g.lineTo(x+Math.cos(an)*19,y-18+Math.sin(an)*16); g.lineTo(x+Math.cos(an+.4)*8,y-16+Math.sin(an+.4)*8); g.fill();} }
   if(a.esp==='ecureuil'){ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+12,y-22,7,13,.4,0,7); g.fill(); }
+  if(a.esp==='raton'){ g.save(); g.translate(x+12,y-12); g.rotate(.5); for(let i=0;i<5;i++){ g.fillStyle=i%2?a.masque:a.corps; g.beginPath(); g.ellipse(0,-i*4,5.5-i*.5,3,0,0,7); g.fill(); } g.restore(); }
   g.fillStyle=a.corps; g.beginPath(); g.ellipse(x,y-9+b*.3,9,9,0,0,7); g.fill();
   g.fillStyle=a.corps; g.fillRect(x-7,y-3,4,4+Math.max(0,b)); g.fillRect(x+3,y-3,4,4+Math.max(0,-b));
   if(a.esp==='chouette'){ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x,y-16,12,15,0,0,7); g.fill();
@@ -323,6 +327,7 @@ function dAnimal(x,y,a,dir,pas){
     g.fillStyle='#3b2a1a'; g.fillRect(x-5,y-2,3,3); g.fillRect(x+2,y-2,3,3); return; }
   if(a.esp==='mouton'){ g.fillStyle=a.corps; for(let k=0;k<9;k++){ const an=k*.7; g.beginPath(); g.arc(x+Math.cos(an)*11,y-23+Math.sin(an)*10,5.5,0,7); g.fill(); } g.beginPath(); g.ellipse(x,y-10,11,9,0,0,7); g.fill(); g.fillStyle='#c9a98a'; [-1,1].forEach(d=>{ g.beginPath(); g.ellipse(x+d*12,y-25,5,2.5,d*.4,0,7); g.fill(); }); }
   if(a.esp==='lapin'){ [-5,5].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+d,y-38,4,11,d*.04,0,7); g.fill(); g.fillStyle='#f6b7c3'; g.beginPath(); g.ellipse(x+d,y-37,2,7,0,0,7); g.fill(); }); }
+  if(a.esp==='raton'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-4,y-28); g.lineTo(x+d,y-36); g.lineTo(x+d+4,y-28); g.fill(); }); }
   if(a.esp==='ecureuil'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-3,y-29); g.lineTo(x+d,y-37); g.lineTo(x+d+3,y-29); g.fill(); }); }
   g.fillStyle=a.esp==='grenouille'?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,a.esp==='mouton'?8.5:10,0,7); g.fill();
   if(a.esp==='mouton'){ g.fillStyle=a.corps; [-4,0,4].forEach(d=>{ g.beginPath(); g.arc(x+d,y-31,4,0,7); g.fill(); }); }
@@ -330,6 +335,7 @@ function dAnimal(x,y,a,dir,pas){
     if(dir!==2){ g.strokeStyle='#2f6b2a'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y-21,5,.2,Math.PI-.2); g.stroke(); } return; }
   if(dir===2) return;
   const ox=dir===1?3:dir===3?-3:0;
+  if(a.esp==='raton'){ g.fillStyle=a.masque; g.beginPath(); g.ellipse(x-4+ox,y-23,4.5,3.2,-.2,0,7); g.ellipse(x+4+ox,y-23,4.5,3.2,.2,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(x-4+ox,y-23.5,1.9,0,7); g.arc(x+4+ox,y-23.5,1.9,0,7); g.fill(); }
   g.fillStyle='#2a1d14'; g.beginPath(); g.arc(x-4+ox,y-23,1.8,0,7); g.arc(x+4+ox,y-23,1.8,0,7); g.fill();
   g.fillStyle=a.esp==='herisson'?'#3b2a1a':'#e98fa0'; g.beginPath(); g.arc(x+ox,y-19,1.8,0,7); g.fill();
   g.fillStyle='#f6a0a066'; g.beginPath(); g.arc(x-7+ox,y-19,2.5,0,7); g.arc(x+7+ox,y-19,2.5,0,7); g.fill();
@@ -381,7 +387,7 @@ function dDeco(d){
 }
 function dMeublePiece(m){ if(!m.ns) ombre(m.x*T+m.w*T/2,(m.y+m.h)*T-2,m.w*T*.45); MEUBLE[m.t](g,m.x*T,m.y*T,m.w*T,m.h*T,m.col||'#a0704a',m.o||{}); }
 function renduInterieur(t){
-  const p=PIECES[scene], RW=PW*T, RH=PH*T;
+  const p=scene==='tente'?murTente():PIECES[scene], RW=PW*T, RH=PH*T;
   const k=Math.min(2.2,(VW-24)/RW,(VH-30)/(RH+24)), ox=(VW-RW*k)/2, oy=(VH-RH*k)/2+12;
   g.fillStyle='#3a2a22'; g.fillRect(0,0,VW,VH);
   g.save(); g.translate(ox,oy); g.scale(k,k);
@@ -393,14 +399,8 @@ function renduInterieur(t){
   g.fillStyle='#c0603a'; g.beginPath(); g.roundRect(PD*T+6,(PH-1)*T+2,2*T-12,15,5); g.fill();
   g.fillStyle='#fff8e6'; g.font='700 11px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('sortie',(PD+1)*T,(PH-1)*T+13);
   // mur et motif
-  g.fillStyle=p.mur; g.fillRect(0,0,RW,2*T);
-  g.save(); g.beginPath(); g.rect(0,0,RW,2*T); g.clip();
-  if(p.motif==='rayures') for(let x=0;x<RW;x+=24){ g.fillStyle=p.mur2; g.fillRect(x,0,12,2*T); }
-  if(p.motif==='feuilles') for(let y=10;y<2*T;y+=22) for(let x=(y%44?8:20);x<RW;x+=26){ g.fillStyle=p.mur2; g.beginPath(); g.ellipse(x,y,3.5,6,.6,0,7); g.fill(); }
-  if(p.motif==='nuages') for(let y=12;y<2*T;y+=28) for(let x=(y%56?10:28);x<RW;x+=44) nuage(g,x,y,6,p.mur2);
-  if(p.motif==='colonnes'){ for(let x=24;x<RW;x+=64){ g.fillStyle=p.mur2; g.fillRect(x,0,16,2*T); } g.fillStyle='#c9a24a'; g.fillRect(0,6,RW,4); }
-  if(p.motif==='vagues'){ g.strokeStyle=p.mur2; g.lineWidth=3; for(let y=12;y<2*T;y+=16){ g.beginPath(); for(let x=0;x<=RW;x+=8) g.lineTo(x,y+Math.sin(x/12)*3); g.stroke(); } }
-  g.restore();
+  dMotif(g,RW,2*T,p);
+  if(fete() && fete().id===scene) dDecorFete();
   p.murs.forEach(m=>MURAL[m.t](g,m.x*T,m.y*T,m));
   g.fillStyle=p.plinthe; g.fillRect(0,2*T-6,RW,8);
   // tapis, puis meubles, habitant et joueur triés par profondeur
@@ -408,10 +408,12 @@ function renduInterieur(t){
   meubles.filter(traversable).forEach(m=>scene==='tente'?dDeco(m):dMeublePiece(m));
   meubles.filter(m=>!traversable(m)).forEach(m=>liste.push({y:(m.y+dims(m)[1])*T-4,f:()=>scene==='tente'?dDeco(m):dMeublePiece(m)}));
   if(scene==='musee') liste.push({y:PLUME.y,f:()=>{ dAnimal(PLUME.x,PLUME.y,PLUME,0,0); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText('Plume').width+14; g.fillStyle='#fff8e6'; g.fillRect(PLUME.x-w/2,PLUME.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText('Plume',PLUME.x,PLUME.y-49); }});
+  invitesFete().forEach(v=>liste.push({y:v.y,f:()=>{ dAnimal(v.x,v.y,v.h,0,0); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(v.h.nom).width+14; g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(v.x-w/2,v.y-60,w,20,10); g.fill(); g.fillStyle='#3b2a1a'; g.fillText(v.h.nom,v.x,v.y-45); }}));
   const h=habs.find(x=>x.id===scene);
   if(h && h.dedans) liste.push({y:h.iy,f:()=>{ dAnimal(h.ix,h.iy,h,h.idir,h.ipas); g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.ix-w/2,h.iy-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.ix,h.iy-49); }});
   liste.push(J.pose?{y:J.pose.cle,f:dPose}:{y:J.y,f:()=>dJoueur(J)});
   liste.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  if(fete() && fete().id===scene) dGateauFete();
   // murs latéraux
   g.strokeStyle=fonce(p.plinthe,.8); g.lineWidth=6; g.beginPath(); g.moveTo(0,(PH-1)*T); g.lineTo(0,0); g.lineTo(RW,0); g.lineTo(RW,(PH-1)*T); g.lineTo((PD+2)*T,(PH-1)*T); g.moveTo(PD*T,(PH-1)*T); g.lineTo(0,(PH-1)*T); g.stroke();
   dAide(RW);

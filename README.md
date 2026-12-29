@@ -19,7 +19,10 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Encyclopédie** de 36 créatures : 16 poissons, 16 insectes et 4 trésors de la mer. Une fois découverte, chaque créature indique quand la trouver (saison, météo, heures).
 - **Saisons** d'après la vraie date : fleurs de pommier au printemps, feuilles mortes en automne, neige, arbres et toits enneigés et bonhomme de neige en hiver. Certaines créatures ne sortent qu'en une saison (abeille, papillon citron, cigale, papillon morpho, mante religieuse, saumon, cabillaud).
 - **Météo** qui change toutes les 6 h de l'horloge : soleil, nuages, pluie, neige et arc-en-ciel après la pluie. Sous la pluie, les papillons se cachent mais l'escargot et l'esturgeon sortent ; sous la neige, la puce des neiges.
-- **Carnet de succès** : 25 objectifs (pêche, insectes, amitié, musée, déco…) qui rapportent des écus.
+- **Carnet de succès** : 30 objectifs (pêche, insectes, amitié, musée, déco, fêtes, bouteilles…) qui rapportent des écus.
+- **Gribouille le raton laveur** passe certains jours sur la place avec sa charrette : il vend 5 papiers peints tirés au hasard parmi 14. On les pose dans sa tente (l'ancien revient dans le sac).
+- **Bouteille à la mer** : chaque jour, une bouteille s'échoue sur une plage différente, avec un petit message ou un poème signé « Anonyme ».
+- **Vie du village** : les habitants se promènent jusqu'à la place et discutent entre eux quand ils se croisent. Ils fêtent leur anniversaire (Moka le 21 mars, Brioche le 14 février, Gaston le 30 décembre) avec une fête chez eux de 10 h à 20 h, où tout le village est invité. Certains jours, un habitant t'invite aussi chez lui à une heure inhabituelle.
 - **Prix du jour** : chaque jour, Pépin rachète un objet deux fois plus cher.
 - **Musée** : Plume la chouette expose les créatures qu'on lui donne, dans des aquariums, des vitrines et sur des socles.
 - **S'asseoir et s'allonger** : sur les chaises, fauteuils et bancs, chez soi, dehors et chez les habitants ; dans son propre lit, on s'allonge sous la couverture.
@@ -73,6 +76,8 @@ js/
   boutiques.js  boutique de Pépin, atelier de Laine, armoire
   saisons.js    saisons, météo, bonhomme de neige, prix du jour
   succes.js     carnet de succès
+  visiteurs.js  Gribouille et ses papiers peints, bouteille à la mer
+  vie.js        discussions entre habitants, anniversaires, invitations
   actions.js    actions du joueur (agir, pêcher, cueillir, s'asseoir, ranger)
   boucle.js     mise à jour et rendu de chaque image
   interface.js  panneaux (sac, demandes, encyclopédie), HUD et horloge

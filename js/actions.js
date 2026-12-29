@@ -8,6 +8,7 @@ function agir(){
   if(J.pose){ seLever(); return; }
   if(scene!=='ile'){ agirInterieur(); return; }
   const [fx,fy]=devant();
+  if(agirVisiteurs(fx,fy)) return;
   const h=habs.find(h=>!absent(h) && (Math.hypot(h.x-fx,h.y-fy)<26 || Math.hypot(h.x-J.x,h.y-J.y)<30));
   if(h){ h.dir=[2,3,0,1][J.dir]; parler(h); return; }
   const bq=batiments.find(b=>b.type==='boutique'), porte=[(bq.x+2)*T, (bq.y+2)*T+8];
@@ -22,7 +23,7 @@ function agir(){
   if(Math.hypot(fx-(mu.x+2)*T,fy-(mu.y+mu.h)*T)<32){ entrer('musee'); return; }
   for(const b of batiments) if(b.type==='maison' && Math.hypot(fx-(b.x+1.5)*T, fy-(b.y+b.h)*T)<30){
     const hb=habs.find(x=>x.id===b.hab.id), [a,z]=HORAIRES[hb.id];
-    if(chezSoi(hb)) entrer(hb.id); else { toast(`Toc toc… ${hb.nom} n'est pas là. À la maison de ${fmtH(a)} à ${fmtH(z)}.`); bip(260,.08,'triangle'); }
+    if(chezSoi(hb)) entrer(hb.id); else if(aLaFete(hb)){ toast(`Toc toc… ${hb.nom} est à la fête d'anniversaire de ${fete().nom} !`); bip(260,.08,'triangle'); } else { toast(`Toc toc… ${hb.nom} n'est pas là. À la maison de ${fmtH(a)} à ${fmtH(z)}.`); bip(260,.08,'triangle'); }
     return; }
   const gi=S.sol.findIndex(o=>Math.hypot(o.x-fx,o.y-fy)<22 || Math.hypot(o.x-J.x,o.y-(J.y-4))<18);
   if(gi>=0){ const o=S.sol.splice(gi,1)[0]; ajouter(o.n); if(ITEMS[o.n].c==='mer') compter('ramasses'); toast('Tu as ramassé : '+o.n); bip(760); bip(1020,.06); return; }
@@ -73,6 +74,8 @@ function parlerMusee(){
 }
 function agirInterieur(){
   const [fx,fy]=devant(), h=habs.find(x=>x.id===scene);
+  const inv=invitesFete().find(v=>Math.hypot(v.x-fx,v.y-fy)<28 || Math.hypot(v.x-J.x,v.y-J.y)<32); if(inv){ parlerInvite(inv.h); return; }
+  if(scene==='tente' && sel && ITEMS[sel] && ITEMS[sel].c==='papier'){ poserPapier(sel); return; }
   if(scene==='musee'){
     if(Math.hypot(PLUME.x-fx,PLUME.y-fy)<28 || Math.hypot(PLUME.x-J.x,PLUME.y-J.y)<34){ parlerMusee(); return; }
     if(fy>(PH-1)*T-6 && fx>PD*T && fx<(PD+2)*T){ sortir(); return; }

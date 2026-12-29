@@ -56,18 +56,3 @@ function ouvrirArmoire(idx){
   fen.querySelector('#b-ferme').onclick=fermerBoutique;
   if(!document.activeElement||!fen.contains(document.activeElement)) fen.querySelector('#b-ferme').focus();
 }
-const fenOuverte = () => [...document.querySelectorAll('.fen')].some(f=>f.style.display==='block');
-const introOuverte=()=>document.getElementById('p-intro').style.display==='block';
-function ouvrirPop(nom){
-  if(introOuverte()) return;
-  const p=document.getElementById('p-'+nom), deja=p.style.display==='block';
-  fermerPops(); if(deja || dialogue) return;
-  if(nom==='sac') majSac(); if(nom==='quetes') majQuetes(); if(nom==='ency') majEncy(); if(nom==='succes') majSucces();
-  p.style.display='block'; p.querySelector('.ferme').focus();
-}
-function fermerPops(){ document.querySelectorAll('.pop').forEach(p=>p.style.display='none'); cv.focus(); }
-document.querySelectorAll('.pop .ferme').forEach(b=>b.onclick=fermerPops);
-document.getElementById('b-sac').onclick=()=>ouvrirPop('sac');
-document.getElementById('b-quetes').onclick=()=>ouvrirPop('quetes');
-document.getElementById('b-ency').onclick=()=>ouvrirPop('ency');
-document.getElementById('b-succes').onclick=()=>ouvrirPop('succes');

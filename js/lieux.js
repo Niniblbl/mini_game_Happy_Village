@@ -2,7 +2,7 @@
 // ---------- Jeu ----------
 const J={x:0,y:0,dir:0,bouge:false,pas:0};  // dir : 0 bas, 1 droite, 2 haut, 3 gauche
 const touches={};
-let peche=null, insectes=[], messages=[], dialogue=null, choix=-1, sel=null;
+let peche=null, insectes=[], messages=[], dialogue=null, sel=null;
 const habs = HABITANTS.map(h=>({...h, x:(h.maison[0]+1.5)*T, y:(h.maison[1]+3)*T, dir:0, pas:0, cible:null, pause:0}));
 
 const dims=d=>[d.w||(FOOT[d.n]||[1,1])[0], d.h||(FOOT[d.n]||[1,1])[1]];
@@ -38,8 +38,9 @@ const meublesPiece=()=>scene==='tente'?S.tente:PIECES[scene].meubles;
 
 // ---------- Entrer / sortir ----------
 let scene='ile', retour=null;
-const chezSoi=h=>{ const [a,b]=HORAIRES[h.id], x=heure(); return x>=a && x<b; };
-const absent=h=>h.dedans || chezSoi(h);
+// chez soi : à ses horaires, le jour de sa fête, ou quand il nous a invités
+const chezSoi=h=>{ const [a,b]=HORAIRES[h.id], x=heure(); const f=fete(); return (x>=a && x<b && !(f && f.id!==h.id)) || (f && f.id===h.id) || invite(h); };
+const absent=h=>h.dedans || chezSoi(h) || aLaFete(h);
 const fmtH=x=>Math.floor(x)+'h'+String(Math.round(x%1*60)).padStart(2,'0');
 const posIle=()=>scene==='ile'?[J.x,J.y]:[retour.x,retour.y];
 function entrer(id){ J.pose=null;

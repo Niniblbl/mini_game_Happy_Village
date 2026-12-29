@@ -1,5 +1,21 @@
 // Happy Village · Panneaux (sac, demandes, encyclopédie) et horloge
 // ---------- Panneaux ----------
+// boutons du coin et fenêtres (sac, demandes, encyclopédie, succès)
+const fenOuverte = () => [...document.querySelectorAll('.fen')].some(f=>f.style.display==='block');
+const introOuverte=()=>document.getElementById('p-intro').style.display==='block';
+function ouvrirPop(nom){
+  if(introOuverte()) return;
+  const p=document.getElementById('p-'+nom), deja=p.style.display==='block';
+  fermerPops(); if(deja || dialogue) return;
+  if(nom==='sac') majSac(); if(nom==='quetes') majQuetes(); if(nom==='ency') majEncy(); if(nom==='succes') majSucces();
+  p.style.display='block'; p.querySelector('.ferme').focus();
+}
+function fermerPops(){ document.querySelectorAll('.pop').forEach(p=>p.style.display='none'); cv.focus(); }
+document.querySelectorAll('.pop .ferme').forEach(b=>b.onclick=fermerPops);
+document.getElementById('b-sac').onclick=()=>ouvrirPop('sac');
+document.getElementById('b-quetes').onclick=()=>ouvrirPop('quetes');
+document.getElementById('b-ency').onclick=()=>ouvrirPop('ency');
+document.getElementById('b-succes').onclick=()=>ouvrirPop('succes');
 const elSac=document.getElementById('sac'), elNom=document.getElementById('nom-objet');
 function majSac(){
   const noms=Object.keys(S.sac).filter(n=>S.sac[n]>0);
@@ -7,9 +23,9 @@ function majSac(){
   for(let i=0;i<15;i++){ const n=noms[i]; cases.push(n?`<button class="case${sel===n?' sel':''}" data-n="${n}" aria-label="${n}, ${S.sac[n]}"><canvas width="64" height="64"></canvas><i>${S.sac[n]}</i></button>`:'<div class="case"></div>'); }
   elSac.innerHTML=cases.join('');
   elSac.querySelectorAll('button').forEach(b=>{ const c=b.querySelector('canvas').getContext('2d'); c.scale(2,2); icone(c,b.dataset.n,0,0,32);
-    b.onclick=()=>{ const n=b.dataset.n, it=ITEMS[n]; const choisi = (it.c==='graine'||it.c==='deco') && sel!==n; sel = choisi ? n : null; majSac();
-      elNom.textContent = n+' · vaut '+it.v+' écus' + ((it.c==='graine'||it.c==='deco')?'':' · à vendre chez Pépin');
-      if(choisi){ fermerPops(); toast(n+' en main : '+(it.c==='graine'?'agis sur l\'herbe pour planter !':'agis sur le sol pour poser (dehors ou dans ta tente) !')); } }; });
+    b.onclick=()=>{ const n=b.dataset.n, it=ITEMS[n]; const choisi = (it.c==='graine'||it.c==='deco'||it.c==='papier') && sel!==n; sel = choisi ? n : null; majSac();
+      elNom.textContent = n+' · vaut '+it.v+' écus' + ((it.c==='graine'||it.c==='deco'||it.c==='papier')?'':' · à vendre chez Pépin');
+      if(choisi){ fermerPops(); toast(n+' en main : '+(it.c==='graine'?'agis sur l\'herbe pour planter !':it.c==='papier'?'appuie sur E dans ta tente pour le poser !':'agis sur le sol pour poser (dehors ou dans ta tente) !')); } }; });
   if(!noms.length) elNom.textContent='Ton sac est vide. Va explorer !';
   else if(!elNom.textContent) elNom.textContent='Clique sur des graines ou un objet de déco pour le prendre en main.';
   const mini=document.querySelector('#b-sac canvas'), mc=mini.getContext('2d'); mc.setTransform(1,0,0,1,0,0); mc.clearRect(0,0,48,48);
@@ -20,7 +36,7 @@ function majQuetes(){
     const pret=q && !q.fait && (S.sac[q.n]||0)>=q.k;
     const txt=!q?'…':q.fait?'Merci ! À demain.':`${q.k} × ${q.n} (${Math.min(S.sac[q.n]||0,q.k)}/${q.k})`+(pret?` <span class="pret">· prêt, va ${h.id==='gaston'?'le':'la'} voir !</span>`:'');
     const [ha,hz]=HORAIRES[h.id], ici=chezSoi(h);
-    return `<div class="quete"><span><b>${h.nom}</b> · ${q&&q.fait?'demande remplie':'récompense '+(q?recompense(q):0)+' écus'}<br>${txt}<br><small>À la maison de ${fmtH(ha)} à ${fmtH(hz)}${ici?' · <span class="pret">chez '+(h.id==='gaston'?'lui':'elle')+' en ce moment</span>':''}<br>Adore ${h.fleurTxt}${S.fleurJour[h.id]===aujourdhui()?' · fleur offerte aujourd\'hui':''}</small></span><span class="coeurs" aria-label="amitié ${String(Math.min(a,5)).replace('.',',')} sur 5">${'♥'.repeat(Math.min(Math.floor(a),5))}${'♡'.repeat(Math.max(0,5-Math.floor(a)))}${a<5?`<span class="jauge"><i style="width:${Math.round(a%1*100)}%"></i></span>`:''}</span></div>`; }).join('');
+    return `<div class="quete"><span><b>${h.nom}</b> · ${q&&q.fait?'demande remplie':'récompense '+(q?recompense(q):0)+' écus'}<br>${txt}<br><small>À la maison de ${fmtH(ha)} à ${fmtH(hz)}${ici?' · <span class="pret">chez '+(h.id==='gaston'?'lui':'elle')+' en ce moment</span>':''}<br>Anniversaire le ${dateAnniv(h)}${estLeJour(h)?` · <span class="pret">c'est aujourd'hui ! Fête chez ${h.id==='gaston'?'lui':'elle'} de ${HORAIRE_FETE[0]}h à ${HORAIRE_FETE[1]}h</span>`:estLeJour(h,1)?' · c\'est demain !':''}${(()=>{ const v=invitationDuJour(); return v&&v.h.id===h.id&&S.invitJour!==aujourdhui()&&heure()<v.a?`<br><span class="pret">T'invite chez ${h.id==='gaston'?'lui':'elle'} de ${fmtH(v.de)} à ${fmtH(v.a)}</span>`:''; })()}<br>Adore ${h.fleurTxt}${S.fleurJour[h.id]===aujourdhui()?' · fleur offerte aujourd\'hui':''}</small></span><span class="coeurs" aria-label="amitié ${String(Math.min(a,5)).replace('.',',')} sur 5">${'♥'.repeat(Math.min(Math.floor(a),5))}${'♡'.repeat(Math.max(0,5-Math.floor(a)))}${a<5?`<span class="jauge"><i style="width:${Math.round(a%1*100)}%"></i></span>`:''}</span></div>`; }).join('');
   majPastille();
 }
 function majPastille(){ const n=HABITANTS.filter(h=>{ const q=S.quetes[h.id]; return q && !q.fait && (S.sac[q.n]||0)>=q.k; }).length;
