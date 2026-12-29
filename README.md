@@ -108,3 +108,19 @@ puis aller sur http://localhost:8000.
 Ajout d'une plus grande variété d'objets
 
 Ajout d'actions plus variées (nage, assoiement...)
+
+Événements de saison : feux d'artifice en été, chasse aux œufs au printemps, citrouilles en automne, concours de bonhommes de neige en hiver
+
+Demandes et petites quêtes : « Tu peux m'attraper un bar ? », « Apporte ce colis à Moka »… avec une récompense à la clé
+
+Une photo souvenir quand un habitant au maximum d'amitié s'en va, à accrocher dans la tente
+
+Agrandir la tente en maison avec un prêt à rembourser, puis ajouter des pièces
+
+Évaluation de l'île : de 1 à 5 étoiles selon les fleurs, la déco et le nombre d'habitants, avec des récompenses
+
+Créatures sous-marines : on plonge avec une combinaison pour attraper poulpes, oursins, étoiles de mer…
+
+Son et musique d'ambiance qui changent selon l'heure et la météo, avec un bouton pour couper le son
+
+Des musiques à collectionner, jouées par un musicien de passage
