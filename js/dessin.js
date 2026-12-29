@@ -36,6 +36,10 @@ function dessinerFond(){
     if(sol[id(x+1,y)]!==3){f.beginPath();f.moveTo(X+T-1,Y);f.lineTo(X+T-1,Y+T);f.stroke();}
   }
   // chemin de la tente à la boutique et aux maisons
+  // pavés de la place du marché
+  for(let j=MARCHE.y;j<MARCHE.y+MARCHE.h;j++) for(let i=MARCHE.x;i<MARCHE.x+MARCHE.w;i++){ const X=i*T, Y=j*T;
+    f.fillStyle=(i+j)%2?'#e4dac8':'#dcd0bb'; f.fillRect(X,Y,T,T); f.strokeStyle='rgba(140,120,90,.35)'; f.lineWidth=1.5; f.strokeRect(X+1,Y+1,T/2-1,T/2-1); f.strokeRect(X+T/2,Y+T/2,T/2-1,T/2-1); }
+  f.strokeStyle='#b8a888'; f.lineWidth=3; f.strokeRect(MARCHE.x*T,MARCHE.y*T,MARCHE.w*T,MARCHE.h*T);
   f.fillStyle=P.chemin;
   const chemin=(a,b,c,d)=>{ for(let x=Math.min(a,c);x<=Math.max(a,c);x++) f.fillRect(x*T+8,b*T+8,T-16+8,T-16); for(let y=Math.min(b,d);y<=Math.max(b,d);y++) f.fillRect(c*T+8,y*T+8,T-16,T-16+8); };
   CHEMINS.forEach(c=>chemin(...c));
@@ -92,6 +96,16 @@ function icone(c,n,x,y,s){
     if(n==='Dent de requin'){ c.beginPath(); c.moveTo(9,13); c.lineTo(23,13); c.lineTo(16,28); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#b8a58a'; c.fillRect(9,11,14,4); }
     if(n==='Fougère fossile'){ c.lineWidth=1.4; c.beginPath(); c.moveTo(16,8); c.lineTo(16,28); for(let k=0;k<6;k++){ const y=11+k*3; c.moveTo(16,y); c.lineTo(10+k*.6,y-2); c.moveTo(16,y); c.lineTo(22-k*.6,y-2); } c.stroke(); }
     if(n==='Œuf de dinosaure'){ c.beginPath(); c.ellipse(16,17,7,9.5,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(110,90,60,.35)'; [[13,13],[18,19],[14,21],[19,13]].forEach(([a,b])=>{ c.beginPath(); c.arc(a,b,1.4,0,7); c.fill(); }); }
+    if(n==='Coquille fossile'){ c.beginPath(); c.moveTo(16,27); c.lineTo(7,15); c.quadraticCurveTo(16,4,25,15); c.closePath(); c.fill(); c.stroke(); c.lineWidth=1.1; for(let k=-2;k<=2;k++){ c.beginPath(); c.moveTo(16,26); c.lineTo(16+k*4,10+Math.abs(k)*1.5); c.stroke(); } }
+    if(n==='Feuille de ginkgo'){ c.beginPath(); c.moveTo(16,27); c.lineTo(16,19); c.moveTo(16,19); c.quadraticCurveTo(5,16,7,9); c.quadraticCurveTo(16,5,25,9); c.quadraticCurveTo(27,16,16,19); c.fill(); c.stroke(); c.lineWidth=1; for(let k=-3;k<=3;k++){ c.beginPath(); c.moveTo(16,19); c.lineTo(16+k*3,9); c.stroke(); } }
+    if(n==='Oursin fossile'){ c.beginPath(); c.arc(16,18,8.5,0,7); c.fill(); c.stroke(); c.fillStyle='#6e5a3c'; for(let k=0;k<5;k++){ const a=k*1.256-1.57; for(let r=2;r<8;r+=2){ c.beginPath(); c.arc(16+Math.cos(a)*r,18+Math.sin(a)*r,.9,0,7); c.fill(); } } }
+    if(n==='Poisson fossile'){ c.lineWidth=1.5; c.beginPath(); c.ellipse(15,18,9,5,0,0,7); c.stroke(); c.beginPath(); c.moveTo(6,18); c.lineTo(24,18); for(let k=0;k<5;k++){ c.moveTo(9+k*3,13.5); c.lineTo(9+k*3,22.5); } c.moveTo(24,18); c.lineTo(28,14); c.moveTo(24,18); c.lineTo(28,22); c.stroke(); c.fillStyle='#6e5a3c'; c.beginPath(); c.arc(9,17,1.3,0,7); c.fill(); }
+    if(n==='Ambre'){ c.fillStyle='rgba(240,160,50,.9)'; c.beginPath(); c.moveTo(16,7); c.quadraticCurveTo(26,16,22,25); c.quadraticCurveTo(16,30,10,25); c.quadraticCurveTo(6,16,16,7); c.fill(); c.stroke(); c.fillStyle='#5b3a24'; c.beginPath(); c.ellipse(16,19,2,3,0,0,7); c.fill(); c.strokeStyle='#5b3a24'; c.lineWidth=.8; c.beginPath(); c.moveTo(14,18); c.lineTo(11,16); c.moveTo(18,18); c.lineTo(21,16); c.moveTo(14,20); c.lineTo(11,22); c.moveTo(18,20); c.lineTo(21,22); c.stroke(); c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(13,13,1.5,3,-.4,0,7); c.fill(); }
+    if(n==='Empreinte de dinosaure'){ c.fillStyle='#8a7050'; c.beginPath(); c.ellipse(16,22,5,4.5,0,0,7); c.fill(); [[-6,-8,-.5],[0,-10,0],[6,-8,.5]].forEach(([a,b,r])=>{ c.beginPath(); c.ellipse(16+a,20+b,2.2,5,r,0,7); c.fill(); }); }
+    if(n==='Griffe de raptor'){ c.beginPath(); c.moveTo(10,26); c.quadraticCurveTo(8,10,24,7); c.quadraticCurveTo(15,13,16,26); c.closePath(); c.fill(); c.stroke(); }
+    if(n==='Plume d\'archéoptéryx'){ c.beginPath(); c.moveTo(9,27); c.quadraticCurveTo(10,10,24,6); c.quadraticCurveTo(22,20,9,27); c.fill(); c.stroke(); c.lineWidth=1; c.beginPath(); c.moveTo(9,27); c.quadraticCurveTo(15,15,24,6); c.stroke(); }
+    if(n==='Défense de mammouth'){ c.lineWidth=6; c.lineCap='round'; c.strokeStyle='#6e5a3c'; c.beginPath(); c.moveTo(7,24); c.quadraticCurveTo(12,6,26,9); c.stroke(); c.lineWidth=4; c.strokeStyle=col; c.beginPath(); c.moveTo(7,24); c.quadraticCurveTo(12,6,26,9); c.stroke(); }
+    if(n==='Vertèbre de diplodocus'){ c.beginPath(); c.roundRect(10,15,12,10,3); c.fill(); c.stroke(); c.beginPath(); c.moveTo(13,15); c.lineTo(16,6); c.lineTo(19,15); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(10,19); c.lineTo(4,16); c.lineTo(10,22); c.moveTo(22,19); c.lineTo(28,16); c.lineTo(22,22); c.fill(); c.stroke(); }
     if(n==='Crâne de tricératops'){ c.beginPath(); c.moveTo(6,12); c.quadraticCurveTo(16,3,26,12); c.lineTo(22,24); c.quadraticCurveTo(16,30,10,24); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#efe6cf'; c.beginPath(); c.moveTo(11,14); c.lineTo(8,5); c.lineTo(14,13); c.moveTo(21,14); c.lineTo(24,5); c.lineTo(18,13); c.moveTo(15,22); c.lineTo(16,16); c.lineTo(17,22); c.fill(); c.fillStyle='#6e5a3c'; c.beginPath(); c.arc(12.5,17,1.6,0,7); c.arc(19.5,17,1.6,0,7); c.fill(); } }
   else if(it.c==='papier'){ const p=PAPIERS[it.papier]; c.fillStyle=p.mur; c.beginPath(); c.roundRect(7,6,18,22,3); c.fill(); c.stroke(); c.fillStyle=p.mur2; c.fillRect(8,11,16,3); c.fillRect(8,19,16,3);
     c.fillStyle=p.mur; c.beginPath(); c.ellipse(16,6,9,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(60,40,20,.35)'; c.beginPath(); c.ellipse(16,6,3,1.2,0,0,7); c.fill(); }
@@ -215,8 +229,8 @@ const MURAL = {
     c.fillStyle='#ffd34d'; c.beginPath(); c.ellipse(x+18,y+22,5,3,0,0,7); c.fill(); c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.arc(x+14,y+14,4,0,7); c.fill(); }
 };
 const PIECES = {
-  musee:{nom:'Musée de l\'île', w:24, h:12, mur:'#3f6f5a', mur2:'#4a7e67', motif:'colonnes', sol:'#efe8da', sol2:'#e4dbc9', plinthe:'#c9a24a',
-    meubles:[], murs:[{t:'plaque',x:2.2,y:.55,txt:'Poissons'},{t:'plaque',x:8.3,y:.55,txt:'Trésors de la mer'},{t:'plaque',x:14.2,y:.55,txt:'Insectes'},{t:'plaque',x:19.6,y:.55,txt:'Fossiles'}]},
+  musee:{nom:'Musée de l\'île', w:28, h:12, mur:'#3f6f5a', mur2:'#4a7e67', motif:'colonnes', sol:'#efe8da', sol2:'#e4dbc9', plinthe:'#c9a24a',
+    meubles:[], murs:[{t:'plaque',x:2.2,y:.55,txt:'Poissons'},{t:'plaque',x:8.3,y:.55,txt:'Trésors de la mer'},{t:'plaque',x:14.2,y:.55,txt:'Insectes'},{t:'plaque',x:22.4,y:.55,txt:'Fossiles'}]},
   tente:{nom:'Ta tente', mur:'#ffd3b0', mur2:'#ffbf94', motif:'rayures', sol:'#e9d2a2', sol2:'#e0c592', plinthe:'#c98a5a', meubles:[], murs:[]},
   moka:{nom:'Chez Moka', mur:'#dbe9c9', mur2:'#b9d49e', motif:'feuilles', sol:'#bf9466', sol2:'#b2875a', plinthe:'#7a5132',
     meubles:[
@@ -312,7 +326,8 @@ const PIECES = {
       {t:'plante',x:11,y:8,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
     murs:[{t:'fenetre',x:3.5,y:.4},{t:'horloge',x:5.8,y:.6},{t:'cadre',x:8.2,y:.55,col:'#7a6ac9'}]}
 };
-{ const m=PIECES.musee.meubles, pos={poisson:[], insecte:[], mer:[[9,3],[10,3],[9,5],[10,5]], fossile:[[20,3],[22,3],[20,5],[22,5],[20,7],[22,7]]};
+{ const m=PIECES.musee.meubles, pos={poisson:[], insecte:[], mer:[[9,3],[10,3],[9,5],[10,5]], fossile:[]};
+  for(const y of [3,5,7,9]) for(const x of [20,22,24,26]) pos.fossile.push([x,y]);
   for(const y of [3,5,7,9]) for(const x of [1,3,5,7]) pos.poisson.push([x,y]);
   for(const y of [3,5,7,9]) for(const x of [12,14,16,18]) pos.insecte.push([x,y]);
   ['poisson','insecte','mer','fossile'].forEach(cat=>ENCY.filter(n=>ITEMS[n].c===cat).forEach((n,i)=>{ const [x,y]=pos[cat][i]; m.push({t:'vitrine',x,y,w:1,h:1,o:{cat,n}}); }));
@@ -345,6 +360,17 @@ function dPalmier(k){
 function dRocher(k){ const x=(k%W)*T+16, y=Math.floor(k/W)*T+26; ombre(x,y,13); g.fillStyle='#9aa1a6'; g.beginPath(); g.ellipse(x,y-7,14,10,0,0,7); g.fill(); g.fillStyle='#b9c0c4'; g.beginPath(); g.ellipse(x-4,y-11,6,4,0,0,7); g.fill();  if(saison()==='hiver'){ g.fillStyle='#fff'; g.beginPath(); g.ellipse(x-1,y-14,11,4.5,0,0,7); g.fill(); } }
 function dBatiment(b,nuit){
   const X=b.x*T, Y=b.y*T, w=b.w*T, h=b.h*T;
+  if(b.type==='fontaine'){
+    const cx=X+w/2, cy=Y+h/2+6, t=performance.now()/1000;
+    ombre(cx,Y+h,w/2);
+    g.fillStyle='#c9c0ae'; g.beginPath(); g.ellipse(cx,cy,w/2,h/2.6,0,0,7); g.fill(); g.fillStyle='#e6dfd0'; g.beginPath(); g.ellipse(cx,cy-3,w/2-2,h/2.6-2,0,0,7); g.fill();
+    g.fillStyle=saison()==='hiver'?'#cfe6f2':'#6fc3e0'; g.beginPath(); g.ellipse(cx,cy-3,w/2-7,h/2.6-7,0,0,7); g.fill();
+    g.fillStyle='#d8d0bf'; g.fillRect(cx-4,cy-26,8,22); g.beginPath(); g.ellipse(cx,cy-26,11,4,0,0,7); g.fill();
+    if(saison()!=='hiver'){ g.strokeStyle='rgba(200,235,255,.9)'; g.lineWidth=2; for(let k=0;k<4;k++){ const a=k*Math.PI/2+t; g.beginPath(); g.moveTo(cx,cy-30); g.quadraticCurveTo(cx+Math.cos(a)*10,cy-42,cx+Math.cos(a)*16,cy-12+Math.sin(t*3+k)*2); g.stroke(); } }
+    // panneau de la place
+    const px=MARCHE.x*T+6, py=MARCHE.y*T+2; g.fillStyle='#8a5a36'; g.fillRect(px+20,py-4,3,22); g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(px-8,py-20,60,18,4); g.fill(); g.strokeStyle='#8a5a36'; g.lineWidth=1.5; g.stroke();
+    g.fillStyle='#3b2a1a'; g.font='700 10px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Place du marché',px+22,py-7);
+    return; }
   if(b.type==='maison' && !S.residents.includes(b.hab.id)){
     // terrain libre : piquets, corde et panneau
     g.fillStyle='rgba(150,110,70,.18)'; g.fillRect(X+4,Y+4,w-8,h-6);

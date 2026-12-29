@@ -51,10 +51,20 @@ function poserPapier(n){
 
 // ---------- Gribouille, le marchand de passage ----------
 const GRIBOUILLE={id:'gribouille',nom:'Gribouille',esp:'raton',corps:'#9aa0a8',visage:'#d5d8dc',masque:'#3d4048'};
-const POS_GRIBOUILLE=[37.5*T, 23*T+26];            // sur la place, à droite du carrefour, devant sa charrette
+// emplacement des marchands de passage, sur la place du marché
+const POS_MARCHAND=[(MARCHE.x+1.5)*T, (MARCHE.y+2)*T+20];
+const POS_GRIBOUILLE=POS_MARCHAND;
+// un seul marchand de passage par jour : Gribouille, Frisette ou personne (on rencontre chacun dès sa première venue)
+function marchandDuJour(){
+  const j=aujourdhui();
+  if(S.gribouilleJour===j) return 'gribouille';
+  if(S.frisetteJour===j) return 'frisette';
+  if(!S.gribouilleJour) return 'gribouille';
+  if(!S.frisetteJour && S.gribouilleJour!==j) return 'frisette';
+  const r=hash01('marchand'+j); return r<.35?'gribouille':r<.7?'frisette':null;
+}
 // passe certains jours (toujours le premier jour où le jeu le connaît), de 9 h à 19 h
-const gribouilleLa=()=>{ const j=aujourdhui(), h=heure();
-  return h>=9 && h<19 && (hash01('visite'+j)<.45 || S.gribouilleJour===j || !S.gribouilleJour); };
+const gribouilleLa=()=>{ const h=heure(); return h>=9 && h<19 && marchandDuJour()==='gribouille'; };
 // les 5 papiers du jour, tirés au hasard (mais les mêmes toute la journée)
 function papiersDuJour(){
   const l=Object.keys(PAPIERS).filter(n=>PAPIERS[n].prix), j=aujourdhui();
@@ -158,9 +168,8 @@ function agirVisiteurs(fx,fy){
 // ---------- Frisette, la coiffeuse de passage ----------
 const FRISETTE={id:'frisette',nom:'Frisette',esp:'caniche',corps:'#f6c9d8',visage:'#fff2f6'};
 // son salon s'installe sur une case libre près de la place (avec la place pour le fauteuil à sa droite)
-const POS_FRISETTE=(()=>{ for(let r=0;r<6;r++) for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const x=32+i, y=26+j; if(libre(x,y)&&libre(x+1,y)&&id(x,y)!==BONHOMME&&id(x+1,y)!==BONHOMME) return [(x+.5)*T, y*T+26]; } return [32.5*T,26*T+26]; })();
-const frisetteLa=()=>{ const j=aujourdhui(), h=heure();
-  return h>=9 && h<19 && (hash01('coiffeuse'+j)<.4 || S.frisetteJour===j || !S.frisetteJour); };
+const POS_FRISETTE=POS_MARCHAND;
+const frisetteLa=()=>{ const h=heure(); return h>=9 && h<19 && marchandDuJour()==='frisette'; };
 function dFrisette(){
   const [x,y]=POS_FRISETTE;
   // fauteuil de coiffure et miroir sur pied

@@ -47,7 +47,8 @@ function demarrer(data){
   S.plantes.forEach(p=>{ objet[id(p.x,p.y)]=null; });
   S.deco=S.deco.filter(d=>{ const [w,h]=dims(d); for(let j=d.y;j<d.y+h;j++) for(let i=d.x;i<d.x+w;i++) if(bati[id(i,j)]){ S.sac[d.n]=(S.sac[d.n]||0)+1; return false; } return true; });
   S.plantes=S.plantes.filter(p=>!bati[id(p.x,p.y)]);
-  S.sol=S.sol.filter(o=>{ const s=sol[id(Math.floor(o.x/T),Math.floor(o.y/T))]; return s===1||s===2; });
+  // trésors de la mer seulement sur le sable, fruits sur le sable ou l'herbe (corrige aussi les coquillages décalés par l'agrandissement)
+  S.sol=S.sol.filter(o=>{ const s=sol[id(Math.floor(o.x/T),Math.floor(o.y/T))]; return ITEMS[o.n] && (ITEMS[o.n].c==='mer'? s===1 : s===1||s===2); });
   [J.x,J.y]=S.joueur; if(bloque(J.x,J.y)){ J.x=TENTE[0]*T+32; J.y=(TENTE[1]+2)*T+20; }
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
   S.stats=S.stats||{}; S.succes=S.succes||{}; S.coffre=S.coffre||{}; S.usure=S.usure||{}; S.coiffures=S.coiffures||{}; S.couleurs=S.couleurs||{};

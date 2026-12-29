@@ -36,6 +36,10 @@ const ITEMS = {
   // fossiles : déterrés avec une pelle, exposés au musée
   'Ammonite':{v:600,c:'fossile',col:'#c9a477',p:5}, 'Trilobite':{v:700,c:'fossile',col:'#8a7a66',p:5}, 'Dent de requin':{v:500,c:'fossile',col:'#efe8d6',p:6},
   'Fougère fossile':{v:400,c:'fossile',col:'#9aa68a',p:6}, 'Œuf de dinosaure':{v:1200,c:'fossile',col:'#d9cdb0',p:2}, 'Crâne de tricératops':{v:2500,c:'fossile',col:'#e3d8bf',p:1,rare:1},
+  'Coquille fossile':{v:350,c:'fossile',col:'#cbb48f',p:6}, 'Feuille de ginkgo':{v:450,c:'fossile',col:'#a9b27a',p:5}, 'Oursin fossile':{v:500,c:'fossile',col:'#bfa982',p:5},
+  'Poisson fossile':{v:800,c:'fossile',col:'#a89a80',p:4}, 'Ambre':{v:1100,c:'fossile',col:'#f0a032',p:3}, 'Empreinte de dinosaure':{v:900,c:'fossile',col:'#b9a07a',p:3},
+  'Griffe de raptor':{v:1300,c:'fossile',col:'#e6dcc4',p:2}, 'Plume d\'archéoptéryx':{v:1600,c:'fossile',col:'#b8ab92',p:1.5}, 'Défense de mammouth':{v:1800,c:'fossile',col:'#efe6d0',p:1.5},
+  'Vertèbre de diplodocus':{v:2200,c:'fossile',col:'#e0d4b8',p:1,rare:1},
   'Ballon':{v:200,c:'deco',col:'#ff7a59'},   // souvenir d'une fête d'anniversaire
   // Fleurs cueillies dans le jardin : on les pose en vase (dehors ou dans la tente) ou on les offre aux habitants
   'Fleur rouge':{v:60,c:'deco',col:'#ff5a6b',fleur:1}, 'Fleur jaune':{v:60,c:'deco',col:'#ffd34d',fleur:1}, 'Fleur blanche':{v:60,c:'deco',col:'#ffffff',fleur:1},

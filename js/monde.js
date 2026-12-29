@@ -25,6 +25,10 @@ poser(BOUTIQUE[0],BOUTIQUE[1],4,2,'boutique');
 const MUSEE = [37,32];
 poser(MUSEE[0],MUSEE[1],4,3,'musee');
 poser(ATELIER[0],ATELIER[1],3,2,'atelier');
+// place du marché : les marchands de passage s'y installent (un seul par jour)
+const MARCHE={x:38,y:20,w:7,h:5};
+for(let j=MARCHE.y-1;j<=MARCHE.y+MARCHE.h;j++) for(let i=MARCHE.x-1;i<=MARCHE.x+MARCHE.w;i++) reserve.add(id(i,j));
+poser(42,21,2,2,'fontaine');
 // Chemins (tente -> boutique, maisons -> place) : calculés ici pour qu'aucun arbre ni rocher ne les bloque
 const CHEMINS = [[34,30,36,23], [34,23,36,23], [38,35,36,30], [29,34,36,35], ...HABITANTS.map(h=>[h.maison[0]+1,h.maison[1]+2,36,25])];   // longent la tente au lieu de la traverser
 CHEMINS.forEach(([a,b,c,d])=>{
@@ -52,7 +56,7 @@ for(let n=0;n<430;n++){
   if(libre(x,y) && R()<.5) objet[id(x,y)]={k:'rocher'};
 }
 // Case du bonhomme de neige (hiver) : la première case libre autour de la place
-const BONHOMME=(()=>{ for(let r=1;r<6;r++) for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const x=39+i, y=27+j; if(x>=0&&y>=0&&x<W&&y<H&&libre(x,y)) return id(x,y); } return -1; })();
+const BONHOMME=(()=>{ for(let r=1;r<6;r++) for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const x=39+i, y=28+j; if(x>=0&&y>=0&&x<W&&y<H&&libre(x,y)) return id(x,y); } return -1; })();
 const fleursSauvages=[];
 for(let n=0;n<190;n++){ const x=Math.floor(R()*W), y=Math.floor(R()*H); if(libre(x,y)) fleursSauvages.push([x*T+6+R()*20, y*T+6+R()*20, ['#fff','#ffd34d','#ff8fb1','#b9a3ff'][Math.floor(R()*4)]]); }
 

@@ -46,6 +46,7 @@ function agir(){
     secousse=performance.now(); arbreSecoue=k; return;
   }
   if(o && o.k==='rocher'){ toast('Un gros rocher tout lisse.'); return; }
+  const fo=batiments.find(b=>b.type==='fontaine'); if(fx>=fo.x*T-6 && fx<=(fo.x+fo.w)*T+6 && fy>=fo.y*T-6 && fy<=(fo.y+fo.h)*T+10){ toast('Le clapotis de la fontaine est tout apaisant. Tu fais un petit vœu…'); bip(880,.05,'triangle'); return; }
   if(o && o.k==='bonhomme'){ toast('Un bonhomme de neige tout rond, avec une écharpe rouge !'); bip(700,.05,'triangle'); return; }
   const di=objetSous(S.deco,tx,ty);
   if(di>=0 && SIEGES[S.deco[di].n]){ asseoir(siegeDevant()||{d:S.deco[di],kind:SIEGES[S.deco[di].n]}); return; }

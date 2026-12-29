@@ -79,7 +79,7 @@ function dDiscussion(){
   g.fillStyle='#3b2a1a'; g.fillText(txt,x,y);
 }
 // les habitants vont aussi se promener sur la place (pour s'y croiser)
-const PLACE=[36.5,25.5];
+const PLACE=[MARCHE.x+3.5, MARCHE.y+3.2];   // les habitants se croisent sur la place du marché
 function cibleBalade(h){
   if(alea()<.35) return [(PLACE[0]+alea()*6-3)*T,(PLACE[1]+alea()*4-2)*T];
   return [(h.maison[0]+1.5+(alea()*8-4))*T,(h.maison[1]+3+(alea()*6-2))*T];
