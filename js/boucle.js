@@ -101,6 +101,8 @@ function rendu(t){
   const nuit=obscurite();
   batiments.forEach(b=>liste.push({y:(b.y+b.h)*T,f:()=>dBatiment(b,nuit)}));
   S.deco.filter(d=>!traversable(d)).forEach(d=>liste.push({y:(d.y+dims(d)[1])*T-4,f:()=>dDeco(d)}));
+  fouillesDuJour().forEach(k=>liste.push({y:Math.floor(k/W)*T,f:()=>dFouille(k)}));
+  if(frisetteLa()) liste.push({y:POS_FRISETTE[1],f:dFrisette});
   if(gribouilleLa()) liste.push({y:POS_GRIBOUILLE[1],f:dGribouille});
   { const kb=bouteilleDuJour(); if(kb>=0) liste.push({y:Math.floor(kb/W)*T+20,f:()=>dBouteille(kb,t)}); }
   habs.filter(h=>!absent(h)).forEach(h=>liste.push({y:h.y,f:()=>{ dAnimal(h.x,h.y,h,h.dir,h.pas); if(Math.hypot(h.x-J.x,h.y-J.y)<70){ g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText(h.nom).width+14; g.fillStyle='#fff8e6'; g.fillRect(h.x-w/2,h.y-62,w,18); g.fillStyle='#3b2a1a'; g.fillText(h.nom,h.x,h.y-49); } }}));
@@ -117,7 +119,7 @@ function rendu(t){
     gl.globalCompositeOperation='destination-out';
     const trou=(x,y,r,f=1)=>{ const gr=gl.createRadialGradient(x-cx,y-cy,0,x-cx,y-cy,r); gr.addColorStop(0,`rgba(0,0,0,${f})`); gr.addColorStop(1,'rgba(0,0,0,0)'); gl.fillStyle=gr; gl.beginPath(); gl.arc(x-cx,y-cy,r,0,7); gl.fill(); };
     trou(J.x,J.y-16,110,.75);
-    batiments.forEach(b=>{ if(b.type==='musee'){ trou((b.x+1.4)*T,(b.y+2.2)*T,50,.8); trou((b.x+2.6)*T,(b.y+2.2)*T,50,.8); } if(b.type==='maison'){ trou(b.x*T+22,b.y*T+33,60,.8); trou((b.x+b.w)*T-22,b.y*T+33,60,.8); } if(b.type==='boutique') trou((b.x+2)*T,(b.y+1)*T,120,.7); });
+    batiments.forEach(b=>{ if(b.type==='musee'){ trou((b.x+1.4)*T,(b.y+2.2)*T,50,.8); trou((b.x+2.6)*T,(b.y+2.2)*T,50,.8); } if(b.type==='maison' && S.residents.includes(b.hab.id)){ trou(b.x*T+22,b.y*T+33,60,.8); trou((b.x+b.w)*T-22,b.y*T+33,60,.8); } if(b.type==='boutique') trou((b.x+2)*T,(b.y+1)*T,120,.7); });
     S.deco.forEach(d=>{ if(d.n==='Lanterne') trou(d.x*T+16,d.y*T+4,140,.95); if(d.n==='Lampe') trou(d.x*T+16,d.y*T-12,90,.85); });
     insectes.forEach(b=>{ if(b.n==='Luciole') trou(b.x,b.y,26,.9); if(b.n==='Scarabée lunaire') trou(b.x,b.y,34,.9); });
     g.drawImage(lumiere,0,0,VW,VH);

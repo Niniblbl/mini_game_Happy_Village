@@ -51,7 +51,7 @@ function poserPapier(n){
 
 // ---------- Gribouille, le marchand de passage ----------
 const GRIBOUILLE={id:'gribouille',nom:'Gribouille',esp:'raton',corps:'#9aa0a8',visage:'#d5d8dc',masque:'#3d4048'};
-const POS_GRIBOUILLE=[25.5*T, 15*T+26];            // sur la place, à droite du carrefour, devant sa charrette
+const POS_GRIBOUILLE=[37.5*T, 23*T+26];            // sur la place, à droite du carrefour, devant sa charrette
 // passe certains jours (toujours le premier jour où le jeu le connaît), de 9 h à 19 h
 const gribouilleLa=()=>{ const j=aujourdhui(), h=heure();
   return h>=9 && h<19 && (hash01('visite'+j)<.45 || S.gribouilleJour===j || !S.gribouilleJour); };
@@ -148,8 +148,42 @@ function lireBouteille(){
 }
 // agir près de Gribouille ou de la bouteille (renvoie true si on a fait quelque chose)
 function agirVisiteurs(fx,fy){
+  if(frisetteLa() && (Math.hypot(POS_FRISETTE[0]-fx,POS_FRISETTE[1]-fy)<34 || Math.hypot(POS_FRISETTE[0]+34-fx,POS_FRISETTE[1]-12-fy)<24)){ ouvrirFrisette(); return true; }
   if(gribouilleLa() && (Math.hypot(POS_GRIBOUILLE[0]-fx,POS_GRIBOUILLE[1]-fy)<34 || Math.hypot(POS_GRIBOUILLE[0]+28-fx,POS_GRIBOUILLE[1]-10-fy)<26)){ ouvrirGribouille(); return true; }
   const k=bouteilleDuJour();
   if(k>=0){ const bx=(k%W)*T+16, by=Math.floor(k/W)*T+22; if(Math.hypot(bx-fx,by-fy)<26 || Math.hypot(bx-J.x,by-J.y)<24){ lireBouteille(); return true; } }
   return false;
+}
+
+// ---------- Frisette, la coiffeuse de passage ----------
+const FRISETTE={id:'frisette',nom:'Frisette',esp:'caniche',corps:'#f6c9d8',visage:'#fff2f6'};
+// son salon s'installe sur une case libre près de la place (avec la place pour le fauteuil à sa droite)
+const POS_FRISETTE=(()=>{ for(let r=0;r<6;r++) for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const x=32+i, y=26+j; if(libre(x,y)&&libre(x+1,y)&&id(x,y)!==BONHOMME&&id(x+1,y)!==BONHOMME) return [(x+.5)*T, y*T+26]; } return [32.5*T,26*T+26]; })();
+const frisetteLa=()=>{ const j=aujourdhui(), h=heure();
+  return h>=9 && h<19 && (hash01('coiffeuse'+j)<.4 || S.frisetteJour===j || !S.frisetteJour); };
+function dFrisette(){
+  const [x,y]=POS_FRISETTE;
+  // fauteuil de coiffure et miroir sur pied
+  ombre(x+34,y,14); g.fillStyle='#d8434e'; g.beginPath(); g.roundRect(x+24,y-24,20,16,5); g.fill(); g.fillRect(x+22,y-12,24,6); g.fillStyle='#8a8f99'; g.fillRect(x+32,y-6,4,6); g.fillRect(x+27,y-1,14,2);
+  g.fillStyle='#8a5a36'; g.fillRect(x+51,y-30,3,30); g.fillStyle='#e9c26e'; g.beginPath(); g.ellipse(x+52.5,y-38,8,11,0,0,7); g.fill(); g.fillStyle='#cfeaf5'; g.beginPath(); g.ellipse(x+52.5,y-38,5.5,8,0,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; g.fillRect(x+50,y-43,2,6);
+  dAnimal(x,y,FRISETTE,0,0);
+  if(Math.hypot(x-J.x,y-J.y)<90){ g.font='700 13px "Baloo 2",sans-serif'; g.textAlign='center'; const w=g.measureText('Frisette').width+14;
+    g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(x-w/2,y-64,w,20,10); g.fill(); g.fillStyle='#3b2a1a'; g.fillText('Frisette',x,y-49); }
+}
+function ouvrirFrisette(){
+  S.frisetteJour=aujourdhui(); S.coiffures=S.coiffures||{}; S.couleurs=S.couleurs||{};
+  const carte=(type,n,prix,a)=>{ const deja=!prix||a[n], porte=type==='coiffure'?coiffureDe(S.tenue)===n:(S.tenue.cheveux||'Brun')===n;
+    return `<div class="papier"><canvas width="96" height="112" data-${type}="${n}"></canvas><span>${n}</span>${porte?'<button disabled>C\'est ta tête !</button>':deja?`<button data-choisir-${type}="${n}">Choisir</button>`:`<button data-acheter-${type}="${n}">${prix} écus</button>`}</div>`; };
+  fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Le salon de Frisette</h2>
+  <p>« Bonjour, mon chou ! Je passe sur l'île de temps en temps avec mes ciseaux. Une nouvelle coupe ? Une jolie couleur ? Tout ce que tu achètes t'attend aussi dans ton armoire. » — Tu as <b>${S.ecus}</b> écus.</p><p class="info" aria-live="polite"></p>
+  <h3>Coupes</h3><div class="papiers coupes">${Object.keys(COIFFURES).map(n=>carte('coiffure',n,COIFFURES[n],S.coiffures)).join('')}</div>
+  <h3>Couleurs</h3><div class="papiers coupes">${Object.keys(COULEURS_CHEVEUX).map(n=>carte('cheveux',n,COULEURS_CHEVEUX[n][1],S.couleurs)).join('')}</div>`;
+  fen.querySelectorAll('canvas[data-coiffure]').forEach(c=>apercu(c,{...S.tenue,coiffure:c.dataset.coiffure,chapeau:''}));
+  fen.querySelectorAll('canvas[data-cheveux]').forEach(c=>apercu(c,{...S.tenue,cheveux:c.dataset.cheveux,chapeau:''}));
+  fen.style.display='block'; fen.querySelector('#b-ferme').onclick=fermerBoutique; fen.querySelector('#b-ferme').focus();
+  const appliquer=(type,n,msg)=>{ S.tenue[type]=n; bip(880,.06); bip(1175,.1); majHud(); sauver(); ouvrirFrisette(); infoFen(msg); };
+  fen.querySelectorAll('[data-acheter-coiffure],[data-acheter-cheveux]').forEach(b=>b.onclick=()=>{ const type=b.dataset.acheterCoiffure?'coiffure':'cheveux', n=b.dataset.acheterCoiffure||b.dataset.acheterCheveux, prix=type==='coiffure'?COIFFURES[n]:COULEURS_CHEVEUX[n][1];
+    if(S.ecus<prix){ infoFen('Pas assez d\'écus…'); bip(200); return; }
+    S.ecus-=prix; (type==='coiffure'?S.coiffures:S.couleurs)[n]=1; compter('coiffures'); appliquer(type,n,`Et voilà ! ${type==='coiffure'?'Ta nouvelle coupe : '+n:'Ta nouvelle couleur : '+n.toLowerCase()} . Elle te va à merveille !`.replace(' .','.')); });
+  fen.querySelectorAll('[data-choisir-coiffure],[data-choisir-cheveux]').forEach(b=>b.onclick=()=>{ const type=b.dataset.choisirCoiffure?'coiffure':'cheveux', n=b.dataset.choisirCoiffure||b.dataset.choisirCheveux; appliquer(type,n,'Un petit coup de peigne, et voilà !'); });
 }

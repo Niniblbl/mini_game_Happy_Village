@@ -80,6 +80,19 @@ function icone(c,n,x,y,s){
   else if(n==='Lanterne'){ c.fillStyle='#5b4a3a'; c.fillRect(14,3,4,4); c.fillStyle=col; c.fillRect(9,8,14,16); c.strokeRect(9,8,14,16); c.fillStyle='#5b4a3a'; c.fillRect(7,24,18,4); }
   else if(n==='Banc'){ c.fillStyle=col; c.fillRect(3,12,26,6); c.fillRect(3,20,26,4); c.fillStyle='#5b3a22'; c.fillRect(5,24,3,6); c.fillRect(24,24,3,6); }
   else if(n==='Théière'){ rond(15,19,9,col); c.fillStyle=col; c.fillRect(23,14,7,3); c.fillRect(12,8,6,3); c.strokeStyle='#5c8f81'; c.beginPath(); c.arc(5,19,4,1.6,4.7); c.stroke(); }
+  else if(it.c==='outil'){ const b=it.base||n, or=it.dore, m=or?'#e9b52a':'#8a8f99', bois=or?'#d9a51f':'#8a5a3c';
+    if(b==='Canne à pêche'){ c.strokeStyle=bois; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(6,28); c.lineTo(26,5); c.stroke(); c.strokeStyle='#ffffffcc'; c.lineWidth=1; c.beginPath(); c.moveTo(26,5); c.lineTo(27,22); c.stroke(); c.fillStyle='#ff5a4b'; c.beginPath(); c.arc(27,24,3,0,7); c.fill(); c.fillStyle=m; c.beginPath(); c.arc(10,23,3.5,0,7); c.fill(); }
+    if(b==='Filet'){ c.strokeStyle=bois; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(5,29); c.lineTo(15,17); c.stroke(); c.fillStyle=or?'#fff3c4':'#f3f0e6'; c.strokeStyle=m; c.lineWidth=2; c.beginPath(); c.arc(21,11,8,0,7); c.fill(); c.stroke();
+      c.strokeStyle='rgba(120,110,90,.5)'; c.lineWidth=1; c.beginPath(); for(let k=-6;k<=6;k+=4){ c.moveTo(21+k,4); c.lineTo(21+k,18); c.moveTo(14,11+k); c.lineTo(28,11+k); } c.stroke(); }
+    if(b==='Pelle'){ c.strokeStyle=bois; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(9,4); c.lineTo(18,20); c.stroke(); c.fillStyle=bois; c.fillRect(5,2,8,3); c.fillStyle=m; c.beginPath(); c.moveTo(15,18); c.lineTo(24,14); c.lineTo(28,24); c.quadraticCurveTo(22,32,17,28); c.closePath(); c.fill(); c.strokeStyle='rgba(60,40,20,.5)'; c.lineWidth=1; c.stroke(); }
+    if(or){ c.fillStyle='#fff8c0'; [[5,8],[28,30],[3,20]].forEach(([a,bb])=>{ c.beginPath(); c.arc(a,bb,1.6,0,7); c.fill(); }); } }
+  else if(it.c==='fossile'){ c.fillStyle='#d9cdb0'; c.beginPath(); c.ellipse(16,18,13,11,0,0,7); c.fill(); c.strokeStyle='rgba(90,70,40,.55)'; c.lineWidth=1.5; c.stroke(); c.fillStyle=col; c.strokeStyle='#6e5a3c';
+    if(n==='Ammonite'){ c.beginPath(); c.arc(16,18,8,0,7); c.fill(); c.lineWidth=1.6; c.beginPath(); for(let a=0;a<12;a+=.2){ const r=7.5-a*.55; c.lineTo(16+Math.cos(a)*r,18+Math.sin(a)*r); } c.stroke(); }
+    if(n==='Trilobite'){ c.beginPath(); c.ellipse(16,18,6.5,9,0,0,7); c.fill(); c.lineWidth=1.2; for(let k=-5;k<=7;k+=3){ c.beginPath(); c.moveTo(10,18+k); c.lineTo(22,18+k); c.stroke(); } c.beginPath(); c.moveTo(16,9); c.lineTo(16,27); c.stroke(); }
+    if(n==='Dent de requin'){ c.beginPath(); c.moveTo(9,13); c.lineTo(23,13); c.lineTo(16,28); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#b8a58a'; c.fillRect(9,11,14,4); }
+    if(n==='Fougère fossile'){ c.lineWidth=1.4; c.beginPath(); c.moveTo(16,8); c.lineTo(16,28); for(let k=0;k<6;k++){ const y=11+k*3; c.moveTo(16,y); c.lineTo(10+k*.6,y-2); c.moveTo(16,y); c.lineTo(22-k*.6,y-2); } c.stroke(); }
+    if(n==='Œuf de dinosaure'){ c.beginPath(); c.ellipse(16,17,7,9.5,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(110,90,60,.35)'; [[13,13],[18,19],[14,21],[19,13]].forEach(([a,b])=>{ c.beginPath(); c.arc(a,b,1.4,0,7); c.fill(); }); }
+    if(n==='Crâne de tricératops'){ c.beginPath(); c.moveTo(6,12); c.quadraticCurveTo(16,3,26,12); c.lineTo(22,24); c.quadraticCurveTo(16,30,10,24); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#efe6cf'; c.beginPath(); c.moveTo(11,14); c.lineTo(8,5); c.lineTo(14,13); c.moveTo(21,14); c.lineTo(24,5); c.lineTo(18,13); c.moveTo(15,22); c.lineTo(16,16); c.lineTo(17,22); c.fill(); c.fillStyle='#6e5a3c'; c.beginPath(); c.arc(12.5,17,1.6,0,7); c.arc(19.5,17,1.6,0,7); c.fill(); } }
   else if(it.c==='papier'){ const p=PAPIERS[it.papier]; c.fillStyle=p.mur; c.beginPath(); c.roundRect(7,6,18,22,3); c.fill(); c.stroke(); c.fillStyle=p.mur2; c.fillRect(8,11,16,3); c.fillRect(8,19,16,3);
     c.fillStyle=p.mur; c.beginPath(); c.ellipse(16,6,9,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(60,40,20,.35)'; c.beginPath(); c.ellipse(16,6,3,1.2,0,0,7); c.fill(); }
   else if(n==='Ballon'){ c.strokeStyle='#8a6a3a'; c.lineWidth=1.5; c.beginPath(); c.moveTo(16,22); c.quadraticCurveTo(13,26,17,31); c.stroke(); c.fillStyle=col; c.beginPath(); c.ellipse(16,13,9,11,0,0,7); c.fill(); c.strokeStyle='rgba(60,40,20,.55)'; c.stroke(); c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(12.5,9,2.5,4,-.4,0,7); c.fill(); }
@@ -177,8 +190,9 @@ const MEUBLE = {
     if(o.cat==='poisson'){ c.fillStyle='#6b4a2a'; c.fillRect(x+2,y+8,w-4,h-10); c.fillStyle='rgba(120,210,235,.85)'; c.fillRect(x+1,y-16,w-2,26); c.strokeStyle='#e8f6fb'; c.lineWidth=2; c.strokeRect(x+1,y-16,w-2,26); }
     else if(o.cat==='insecte'){ c.fillStyle='#8a5a3c'; c.fillRect(x+3,y+4,w-6,h-6); c.fillStyle='rgba(225,245,255,.55)'; c.beginPath(); c.arc(x+w/2,y+4,13,Math.PI,0); c.fill(); c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=1.5; c.stroke(); }
     else { c.fillStyle='#d9d2c3'; c.fillRect(x+6,y+2,w-12,h-4); c.fillStyle='#ebe5d8'; c.fillRect(x+3,y-2,w-6,6); }
-    if(donne) icone(c,o.n,x+4,o.cat==='mer'?y-24:y-14,w-8);
-    else { c.fillStyle='rgba(59,42,26,.45)'; c.font='800 14px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('?',x+w/2,y+(o.cat==='mer'?-6:2)); }
+    const haut=o.cat==='mer'||o.cat==='fossile';
+    if(donne) icone(c,o.n,x+4,haut?y-24:y-14,w-8);
+    else { c.fillStyle='rgba(59,42,26,.45)'; c.font='800 14px "Baloo 2",sans-serif'; c.textAlign='center'; c.fillText('?',x+w/2,y+(haut?-6:2)); }
   }
 };
 // Décorations murales (coordonnées en cases dans la zone du mur)
@@ -201,8 +215,8 @@ const MURAL = {
     c.fillStyle='#ffd34d'; c.beginPath(); c.ellipse(x+18,y+22,5,3,0,0,7); c.fill(); c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.arc(x+14,y+14,4,0,7); c.fill(); }
 };
 const PIECES = {
-  musee:{nom:'Musée de l\'île', w:20, h:12, mur:'#3f6f5a', mur2:'#4a7e67', motif:'colonnes', sol:'#efe8da', sol2:'#e4dbc9', plinthe:'#c9a24a',
-    meubles:[], murs:[{t:'plaque',x:2.2,y:.55,txt:'Poissons'},{t:'plaque',x:8.3,y:.55,txt:'Trésors de la mer'},{t:'plaque',x:14.2,y:.55,txt:'Insectes'}]},
+  musee:{nom:'Musée de l\'île', w:24, h:12, mur:'#3f6f5a', mur2:'#4a7e67', motif:'colonnes', sol:'#efe8da', sol2:'#e4dbc9', plinthe:'#c9a24a',
+    meubles:[], murs:[{t:'plaque',x:2.2,y:.55,txt:'Poissons'},{t:'plaque',x:8.3,y:.55,txt:'Trésors de la mer'},{t:'plaque',x:14.2,y:.55,txt:'Insectes'},{t:'plaque',x:19.6,y:.55,txt:'Fossiles'}]},
   tente:{nom:'Ta tente', mur:'#ffd3b0', mur2:'#ffbf94', motif:'rayures', sol:'#e9d2a2', sol2:'#e0c592', plinthe:'#c98a5a', meubles:[], murs:[]},
   moka:{nom:'Chez Moka', mur:'#dbe9c9', mur2:'#b9d49e', motif:'feuilles', sol:'#bf9466', sol2:'#b2875a', plinthe:'#7a5132',
     meubles:[
@@ -234,12 +248,74 @@ const PIECES = {
       {t:'tapis',x:4,y:4,w:4,h:3,col:'#5cb4d6',o:{vagues:1},ns:1},
       {t:'lit',x:10,y:2,w:2,h:2,col:'#6fbf4f',d:'Un lit vert nénuphar. Croâ !'},
       {t:'nenuphar',x:8,y:7,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
-    murs:[{t:'canne',x:3.3,y:.15},{t:'hublot',x:6.3,y:.45},{t:'cadre',x:8.5,y:.55,col:'#9fd6ea',poisson:1}]}
+    murs:[{t:'canne',x:3.3,y:.15},{t:'hublot',x:6.3,y:.45},{t:'cadre',x:8.5,y:.55,col:'#9fd6ea',poisson:1}]},
+  cannelle:{nom:'Chez Cannelle', mur:'#f3dcc0', mur2:'#e7b98a', motif:'feuilles', sol:'#a8754a', sol2:'#9c6a40', plinthe:'#6e4520',
+    meubles:[
+      {t:'etagere',x:0,y:2,w:2,h:1,col:'#7a4a2a',d:'Des romans policiers, rangés par couleur de couverture.'},
+      {t:'etagere',x:2,y:2,w:2,h:1,col:'#7a4a2a',d:'Encore des livres ! Cannelle en a lu au moins cent.'},
+      {t:'fauteuil',x:4,y:3,w:1,h:1,col:'#c2582c',d:'Un grand fauteuil de lecture, avec un plaid orange.'},
+      {t:'lampe',x:5,y:2,w:1,h:1,col:'#ffcf7a'},
+      {t:'tapis',x:3,y:4,w:4,h:3,col:'#d9782f',o:{rond:1},ns:1},
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#eba13c',d:'Un lit tout en feuilles d\'automne.'},
+      {t:'table',x:8,y:5,w:2,h:1,col:'#8a5a36',o:{theiere:1},d:'Un thé aux épices, encore chaud.'},
+      {t:'plante',x:11,y:8,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
+    murs:[{t:'cadre',x:4.4,y:.55,col:'#eba13c'},{t:'fenetre',x:6.6,y:.4},{t:'horloge',x:9,y:.6}]},
+  pistache:{nom:'Chez Pistache', mur:'#fff3e6', mur2:'#ffb3b3', motif:'carreaux', sol:'#e9d2a2', sol2:'#e0c592', plinthe:'#c94f5f',
+    meubles:[
+      {t:'table',x:3,y:3,w:2,h:1,col:'#d1a06a',o:{gateau:1},d:'Une tarte aux pommes… avec beaucoup, beaucoup de pommes.'},
+      {t:'chaise',x:2,y:3,w:1,h:1,col:'#c94f5f'},{t:'chaise',x:5,y:3,w:1,h:1,col:'#c94f5f'},
+      {t:'etagere',x:0,y:2,w:2,h:1,col:'#c48a52',d:'Des bocaux de confiture, rangés du plus sucré au plus sucré.'},
+      {t:'tapis',x:2,y:5,w:3,h:2,col:'#ff9fa8',ns:1},
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#ffb3c1',d:'Un lit rose avec un oreiller en forme de croissant.'},
+      {t:'lampe',x:9,y:2,w:1,h:1,col:'#fff1b8'},
+      {t:'plante',x:11,y:8,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
+    murs:[{t:'cadre',x:1.2,y:.55,col:'#ffc1c1'},{t:'fenetre',x:4.4,y:.4},{t:'horloge',x:7.5,y:.6}]},
+  glacon:{nom:'Chez Glaçon', mur:'#e3f2fb', mur2:'#ffffff', motif:'nuages', sol:'#dbeaf3', sol2:'#cfe1ec', plinthe:'#5b8fc9',
+    meubles:[
+      {t:'aquarium',x:0,y:2,w:2,h:1,d:'Des poissons des mers froides. Glaçon les trouve très élégants.'},
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#8fc3ea',d:'Un lit bleu glacier, avec une bouillotte cachée dessous.'},
+      {t:'tapis',x:3,y:4,w:5,h:3,col:'#9fd3ef',o:{vagues:1},ns:1},
+      {t:'fauteuil',x:3,y:3,w:1,h:1,col:'#5b8fc9'},
+      {t:'lampe',x:8,y:2,w:1,h:1,col:'#dff3ff',o:{nuage:1}},
+      {t:'table',x:8,y:5,w:2,h:1,col:'#c9dfee',o:{bocal:1},d:'Un bocal de glaçons. Pour la déco, précise Glaçon.'},
+      {t:'plante',x:11,y:8,w:1,h:1}],
+    murs:[{t:'hublot',x:3.4,y:.45},{t:'nuage',x:5.6,y:.5},{t:'cadre',x:8.2,y:.55,col:'#bfe0f3',poisson:1}]},
+  praline:{nom:'Chez Praline', mur:'#fff0f4', mur2:'#f7b6c8', motif:'pois', sol:'#f6e9dc', sol2:'#efdfcf', plinthe:'#d98fb0',
+    meubles:[
+      {t:'armoire',x:0,y:2,w:2,h:1,col:'#f2c4d4',d:'Des bobines de fil de toutes les couleurs.'},
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#f7b6c8',o:{coeur:1},d:'Un petit lit avec une couverture en patchwork… presque finie.'},
+      {t:'tapis',x:3,y:4,w:4,h:3,col:'#f9c9d6',o:{coeur:1},ns:1},
+      {t:'table',x:3,y:3,w:2,h:1,col:'#e9c8a8',o:{theiere:1},d:'Un service à thé miniature, juste à la bonne taille.'},
+      {t:'chaise',x:5,y:3,w:1,h:1,col:'#d98fb0'},
+      {t:'lampe',x:9,y:2,w:1,h:1,col:'#ffe3ee'},
+      {t:'plante',x:2,y:2,w:1,h:1},{t:'plante',x:11,y:8,w:1,h:1}],
+    murs:[{t:'coeur',x:3.4,y:.55},{t:'fenetre',x:5.6,y:.4},{t:'cadre',x:8.3,y:.55,col:'#f7b6c8'}]},
+  biscotte:{nom:'Chez Biscotte', mur:'#fbf0d8', mur2:'#f0c96a', motif:'losanges', sol:'#c49464', sol2:'#b8885a', plinthe:'#8a5a36',
+    meubles:[
+      {t:'fauteuil',x:2,y:3,w:1,h:1,col:'#c47a3a',d:'Le fauteuil à sieste. Il est tout creusé au milieu.'},
+      {t:'fauteuil',x:5,y:3,w:1,h:1,col:'#c47a3a'},
+      {t:'tapis',x:2,y:4,w:4,h:3,col:'#e9b44c',o:{rond:1},ns:1},
+      {t:'table',x:8,y:5,w:2,h:1,col:'#a06a3b',o:{theiere:1},d:'Un pot de miel… et une cuillère. Non, deux cuillères.'},
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#d9a35a',d:'Un grand lit moelleux, parfait pour hiberner.'},
+      {t:'etagere',x:0,y:2,w:2,h:1,col:'#8a5a36',d:'Des pots de miel de toutes les fleurs de l\'île.'},
+      {t:'lampe',x:9,y:2,w:1,h:1,col:'#ffd27a'},
+      {t:'plante',x:0,y:8,w:1,h:1},{t:'plante',x:11,y:8,w:1,h:1}],
+    murs:[{t:'cadre',x:3.3,y:.55,col:'#f0c96a'},{t:'fenetre',x:5.6,y:.4},{t:'horloge',x:8.2,y:.6}]},
+  minuit:{nom:'Chez Minuit', mur:'#2c3e6b', mur2:'#ffe27a', motif:'etoiles', sol:'#4b4560', sol2:'#433d57', plinthe:'#1f2a4a',
+    meubles:[
+      {t:'lit',x:10,y:2,w:2,h:2,col:'#7a6ac9',d:'Un lit violet nuit. Minuit y dort… le jour.'},
+      {t:'etagere',x:0,y:2,w:2,h:1,col:'#3b3355',d:'Des cartes du ciel et quarante-deux plumes de mouette.'},
+      {t:'fauteuil',x:3,y:3,w:1,h:1,col:'#5b4a9a'},
+      {t:'tapis',x:3,y:4,w:5,h:3,col:'#3d4f8a',o:{rond:1},ns:1},
+      {t:'lampe',x:8,y:2,w:1,h:1,col:'#fff2a8',o:{nuage:1},d:'Une lampe en forme de lune.'},
+      {t:'table',x:8,y:5,w:2,h:1,col:'#5b4a6a',o:{bocal:1},d:'Un bocal plein de lucioles qui clignotent doucement.'},
+      {t:'plante',x:11,y:8,w:1,h:1},{t:'plante',x:0,y:8,w:1,h:1}],
+    murs:[{t:'fenetre',x:3.5,y:.4},{t:'horloge',x:5.8,y:.6},{t:'cadre',x:8.2,y:.55,col:'#7a6ac9'}]}
 };
-{ const m=PIECES.musee.meubles, pos={poisson:[], insecte:[], mer:[[9,3],[10,3],[9,5],[10,5]]};
+{ const m=PIECES.musee.meubles, pos={poisson:[], insecte:[], mer:[[9,3],[10,3],[9,5],[10,5]], fossile:[[20,3],[22,3],[20,5],[22,5],[20,7],[22,7]]};
   for(const y of [3,5,7,9]) for(const x of [1,3,5,7]) pos.poisson.push([x,y]);
   for(const y of [3,5,7,9]) for(const x of [12,14,16,18]) pos.insecte.push([x,y]);
-  ['poisson','insecte','mer'].forEach(cat=>ENCY.filter(n=>ITEMS[n].c===cat).forEach((n,i)=>{ const [x,y]=pos[cat][i]; m.push({t:'vitrine',x,y,w:1,h:1,o:{cat,n}}); }));
+  ['poisson','insecte','mer','fossile'].forEach(cat=>ENCY.filter(n=>ITEMS[n].c===cat).forEach((n,i)=>{ const [x,y]=pos[cat][i]; m.push({t:'vitrine',x,y,w:1,h:1,o:{cat,n}}); }));
   m.push({t:'vide',x:11,y:8,w:1,h:1}); }   // place de Plume, la conservatrice
 const PLUME={id:'plume',nom:'Plume',esp:'chouette',corps:'#8a7560',visage:'#efe2c8',x:11.5*T,y:9*T-2,dir:0,pas:0};
 let PW=12, PH=10, PD=5;   // pièce : largeur, hauteur (murs sur les 2 premières rangées), 1re colonne de la porte (2 cases, en bas au milieu)
@@ -269,6 +345,14 @@ function dPalmier(k){
 function dRocher(k){ const x=(k%W)*T+16, y=Math.floor(k/W)*T+26; ombre(x,y,13); g.fillStyle='#9aa1a6'; g.beginPath(); g.ellipse(x,y-7,14,10,0,0,7); g.fill(); g.fillStyle='#b9c0c4'; g.beginPath(); g.ellipse(x-4,y-11,6,4,0,0,7); g.fill();  if(saison()==='hiver'){ g.fillStyle='#fff'; g.beginPath(); g.ellipse(x-1,y-14,11,4.5,0,0,7); g.fill(); } }
 function dBatiment(b,nuit){
   const X=b.x*T, Y=b.y*T, w=b.w*T, h=b.h*T;
+  if(b.type==='maison' && !S.residents.includes(b.hab.id)){
+    // terrain libre : piquets, corde et panneau
+    g.fillStyle='rgba(150,110,70,.18)'; g.fillRect(X+4,Y+4,w-8,h-6);
+    g.fillStyle='#8a5a36'; [[X+4,Y+4],[X+w-6,Y+4],[X+4,Y+h-4],[X+w-6,Y+h-4]].forEach(([a,c])=>g.fillRect(a,c-10,3,12));
+    g.strokeStyle='#e9dcc0'; g.lineWidth=1.5; g.strokeRect(X+5,Y-2,w-10,h-2);
+    g.fillStyle='#8a5a36'; g.fillRect(X+w/2-1.5,Y+h-26,3,22); g.fillStyle='#fff8e6'; g.beginPath(); g.roundRect(X+w/2-28,Y+h-40,56,18,4); g.fill(); g.strokeStyle='#8a5a36'; g.stroke();
+    g.fillStyle='#3b2a1a'; g.font='700 10px "Baloo 2",sans-serif'; g.textAlign='center'; g.fillText('Terrain libre',X+w/2,Y+h-27);
+    return; }
   if(b.type==='maison'){
     ombre(X+w/2,Y+h,w/2);
     g.fillStyle=b.hab.mur; g.fillRect(X+6,Y+10,w-12,h-10);
@@ -322,6 +406,9 @@ function dAnimal(x,y,a,dir,pas){
   const b=Math.sin(pas)*2;
   if(a.esp==='herisson'){ g.fillStyle='#5e3a24'; for(let i=0;i<7;i++){const an=Math.PI+.2+i*.45; g.beginPath(); g.moveTo(x+Math.cos(an)*8,y-16+Math.sin(an)*8); g.lineTo(x+Math.cos(an)*19,y-18+Math.sin(an)*16); g.lineTo(x+Math.cos(an+.4)*8,y-16+Math.sin(an+.4)*8); g.fill();} }
   if(a.esp==='ecureuil'){ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+12,y-22,7,13,.4,0,7); g.fill(); }
+  if(a.esp==='renard'){ g.save(); g.translate(x+12,y-12); g.rotate(.5); g.fillStyle=a.corps; g.beginPath(); g.ellipse(0,-6,6.5,12,0,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.ellipse(0,-15,4,4.5,0,0,7); g.fill(); g.restore(); }
+  if(a.esp==='chat'){ g.strokeStyle=a.corps; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(x+8,y-6); g.quadraticCurveTo(x+20,y-10,x+16,y-24); g.stroke(); }
+  if(a.esp==='souris'){ g.strokeStyle='#e7a7b4'; g.lineWidth=2; g.beginPath(); g.moveTo(x+8,y-5); g.quadraticCurveTo(x+22,y-2,x+18,y-16); g.stroke(); }
   if(a.esp==='raton'){ g.save(); g.translate(x+12,y-12); g.rotate(.5); for(let i=0;i<5;i++){ g.fillStyle=i%2?a.masque:a.corps; g.beginPath(); g.ellipse(0,-i*4,5.5-i*.5,3,0,0,7); g.fill(); } g.restore(); }
   g.fillStyle=a.corps; g.beginPath(); g.ellipse(x,y-9+b*.3,9,9,0,0,7); g.fill();
   g.fillStyle=a.corps; g.fillRect(x-7,y-3,4,4+Math.max(0,b)); g.fillRect(x+3,y-3,4,4+Math.max(0,-b));
@@ -333,17 +420,29 @@ function dAnimal(x,y,a,dir,pas){
     g.fillStyle='#3b2a1a'; g.fillRect(x-5,y-2,3,3); g.fillRect(x+2,y-2,3,3); return; }
   if(a.esp==='mouton'){ g.fillStyle=a.corps; for(let k=0;k<9;k++){ const an=k*.7; g.beginPath(); g.arc(x+Math.cos(an)*11,y-23+Math.sin(an)*10,5.5,0,7); g.fill(); } g.beginPath(); g.ellipse(x,y-10,11,9,0,0,7); g.fill(); g.fillStyle='#c9a98a'; [-1,1].forEach(d=>{ g.beginPath(); g.ellipse(x+d*12,y-25,5,2.5,d*.4,0,7); g.fill(); }); }
   if(a.esp==='lapin'){ [-5,5].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.ellipse(x+d,y-38,4,11,d*.04,0,7); g.fill(); g.fillStyle='#f6b7c3'; g.beginPath(); g.ellipse(x+d,y-37,2,7,0,0,7); g.fill(); }); }
+  if(a.esp==='caniche'){ g.fillStyle=a.corps; [-1,1].forEach(d=>{ g.beginPath(); g.arc(x+d*11,y-21,5.5,0,7); g.arc(x+d*11,y-15,4.5,0,7); g.fill(); }); g.beginPath(); g.arc(x+12,y-8,4,0,7); g.fill(); }
+  if(a.esp==='pingouin'){ g.fillStyle='#ffffff'; g.beginPath(); g.ellipse(x,y-8,6,7,0,0,7); g.fill(); g.fillStyle='#ffb43a'; g.fillRect(x-7,y-2,5,3); g.fillRect(x+2,y-2,5,3); }
+  if(a.esp==='renard'||a.esp==='chat'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-5,y-27); g.lineTo(x+d,y-38); g.lineTo(x+d+5,y-27); g.fill(); g.fillStyle=a.esp==='renard'?'#3b2a1a':'#e98fa0'; g.beginPath(); g.moveTo(x+d-2,y-30); g.lineTo(x+d,y-35); g.lineTo(x+d+2,y-30); g.fill(); }); }
+  if(a.esp==='cochon'){ [-7,7].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-4,y-28); g.lineTo(x+d+(d>0?3:-3),y-36); g.lineTo(x+d+4,y-28); g.fill(); }); }
+  if(a.esp==='souris'){ [-8,8].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.arc(x+d,y-31,7,0,7); g.fill(); g.fillStyle='#f6b7c3'; g.beginPath(); g.arc(x+d,y-31,4,0,7); g.fill(); }); }
+  if(a.esp==='ours'){ [-7,7].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.arc(x+d,y-30,5,0,7); g.fill(); g.fillStyle=a.visage; g.beginPath(); g.arc(x+d,y-30,2.5,0,7); g.fill(); }); }
   if(a.esp==='raton'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-4,y-28); g.lineTo(x+d,y-36); g.lineTo(x+d+4,y-28); g.fill(); }); }
   if(a.esp==='ecureuil'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.moveTo(x+d-3,y-29); g.lineTo(x+d,y-37); g.lineTo(x+d+3,y-29); g.fill(); }); }
-  g.fillStyle=a.esp==='grenouille'?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,a.esp==='mouton'?8.5:10,0,7); g.fill();
+  g.fillStyle=['grenouille','pingouin','chat','ours','renard'].includes(a.esp)?a.corps:a.visage; g.beginPath(); g.arc(x,y-22,a.esp==='mouton'?8.5:10,0,7); g.fill();
+  if(a.esp==='pingouin'){ g.fillStyle=a.visage; g.beginPath(); g.ellipse(x,y-20,7.5,6.5,0,0,7); g.fill(); }
+  if(a.esp==='caniche'){ g.fillStyle=a.corps; [-5,0,5].forEach(d=>{ g.beginPath(); g.arc(x+d,y-32,4.5,0,7); g.fill(); }); g.beginPath(); g.arc(x,y-36,4,0,7); g.fill(); }
+  if(a.esp==='renard'||a.esp==='ours'){ g.fillStyle=a.visage; g.beginPath(); g.ellipse(x,y-18,6.5,5,0,0,7); g.fill(); }
   if(a.esp==='mouton'){ g.fillStyle=a.corps; [-4,0,4].forEach(d=>{ g.beginPath(); g.arc(x+d,y-31,4,0,7); g.fill(); }); }
   if(a.esp==='grenouille'){ [-6,6].forEach(d=>{ g.fillStyle=a.corps; g.beginPath(); g.arc(x+d,y-30,5,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(x+d,y-30,3.5,0,7); g.fill(); g.fillStyle='#222'; g.beginPath(); g.arc(x+d+(dir===1?1:dir===3?-1:0),y-30+(dir===0?1:0),1.8,0,7); g.fill(); });
     if(dir!==2){ g.strokeStyle='#2f6b2a'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y-21,5,.2,Math.PI-.2); g.stroke(); } return; }
   if(dir===2) return;
   const ox=dir===1?3:dir===3?-3:0;
   if(a.esp==='raton'){ g.fillStyle=a.masque; g.beginPath(); g.ellipse(x-4+ox,y-23,4.5,3.2,-.2,0,7); g.ellipse(x+4+ox,y-23,4.5,3.2,.2,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(x-4+ox,y-23.5,1.9,0,7); g.arc(x+4+ox,y-23.5,1.9,0,7); g.fill(); }
-  g.fillStyle='#2a1d14'; g.beginPath(); g.arc(x-4+ox,y-23,1.8,0,7); g.arc(x+4+ox,y-23,1.8,0,7); g.fill();
-  g.fillStyle=a.esp==='herisson'?'#3b2a1a':'#e98fa0'; g.beginPath(); g.arc(x+ox,y-19,1.8,0,7); g.fill();
+  g.fillStyle=a.esp==='chat'?'#ffd34d':'#2a1d14'; g.beginPath(); g.arc(x-4+ox,y-23,a.esp==='chat'?2.3:1.8,0,7); g.arc(x+4+ox,y-23,a.esp==='chat'?2.3:1.8,0,7); g.fill();
+  if(a.esp==='chat'){ g.fillStyle='#2a1d14'; g.fillRect(x-4.5+ox,y-24.5,1,3); g.fillRect(x+3.5+ox,y-24.5,1,3); g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=1; g.beginPath(); [-1,1].forEach(d=>{ g.moveTo(x+ox+d*4,y-19); g.lineTo(x+ox+d*11,y-20); g.moveTo(x+ox+d*4,y-18); g.lineTo(x+ox+d*11,y-16); }); g.stroke(); }
+  if(a.esp==='pingouin'){ g.fillStyle='#ffb43a'; g.beginPath(); g.moveTo(x-3+ox,y-20); g.lineTo(x+3+ox,y-20); g.lineTo(x+ox,y-15); g.fill(); return; }
+  if(a.esp==='cochon'){ g.fillStyle='#f39aac'; g.beginPath(); g.ellipse(x+ox,y-18,4.5,3.2,0,0,7); g.fill(); g.fillStyle='#b85a6e'; g.beginPath(); g.arc(x+ox-1.5,y-18,.9,0,7); g.arc(x+ox+1.5,y-18,.9,0,7); g.fill(); return; }
+  g.fillStyle=a.esp==='herisson'||a.esp==='ours'||a.esp==='renard'?'#3b2a1a':'#e98fa0'; g.beginPath(); g.arc(x+ox,y-19,1.8,0,7); g.fill();
   g.fillStyle='#f6a0a066'; g.beginPath(); g.arc(x-7+ox,y-19,2.5,0,7); g.arc(x+7+ox,y-19,2.5,0,7); g.fill();
 }
 function dJoueur(p,tn=S.tenue,c=g){
@@ -354,14 +453,28 @@ function dJoueur(p,tn=S.tenue,c=g){
   else { c.fillRect(x-7,y-6,5,6+Math.max(0,b)); c.fillRect(x+2,y-6,5,6+Math.max(0,-b)); }
   c.fillStyle=vh.col; c.beginPath(); c.ellipse(x,y-12,10,9,0,0,7); c.fill();
   c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(x-8,y-7,16,2.5);                  // côtes du pull
-  const fille=tn.genre!=='m', cheveux='#5b3a24';
-  if(fille){ c.fillStyle=cheveux; c.beginPath(); c.roundRect(x-12.5,y-31,25,p.dir===2?18:15,6); c.fill(); }      // cheveux longs, derrière la tête
+  const st=coiffureDe(tn), cheveux=couleurDe(tn), dir=p.dir;
+  // cheveux derrière la tête
+  c.fillStyle=cheveux;
+  if(st==='Longs'){ c.beginPath(); c.roundRect(x-12.5,y-31,25,dir===2?18:15,6); c.fill(); }
+  if(st==='Carré'){ c.beginPath(); c.roundRect(x-13,y-32,26,dir===2?14:12,5); c.fill(); }
+  if(st==='Queue de cheval' && dir!==2){ const qx=dir===3?x+10:dir===1?x-10:x+10; c.beginPath(); c.ellipse(qx,y-22,4.5,9,dir===1?-.35:.35,0,7); c.fill(); }
+  if(st==='Couettes') [-1,1].forEach(d=>{ c.beginPath(); c.ellipse(x+d*14,y-24,4.5,8,d*.5,0,7); c.fill(); });
+  if(st==='Boucles') for(let k=0;k<9;k++){ const a=Math.PI*(.85+k*.16); c.beginPath(); c.arc(x+Math.cos(a)*12.5,y-27+Math.sin(a)*10,4.6,0,7); c.fill(); }
   c.fillStyle='#ffd9b8'; c.beginPath(); c.arc(x,y-27,11,0,7); c.fill();
   c.fillStyle=cheveux; c.beginPath(); c.arc(x,y-30,11.5,Math.PI,0); c.fill();
-  if(p.dir===2){ c.beginPath(); c.arc(x,y-28,11.5,0,7); c.fill(); }
-  else { const ox=p.dir===1?3:p.dir===3?-3:0;
-    if(fille){ c.fillStyle=cheveux; c.beginPath(); c.ellipse(x-4+ox,y-33,6,3,.3,0,7); c.ellipse(x+5+ox,y-33,5,2.6,-.3,0,7); c.fill(); }   // frange
-    else { c.fillStyle=cheveux; c.beginPath(); c.moveTo(x-11,y-31); c.lineTo(x-5,y-34); c.lineTo(x-1,y-30); c.lineTo(x+4,y-34); c.lineTo(x+11,y-31); c.lineTo(x+11,y-35); c.lineTo(x-11,y-35); c.fill(); }   // mèches courtes
+  if(st==='Hérissés'){ c.beginPath(); for(let i=-2;i<=2;i++){ c.moveTo(x+i*4.5-3.5,y-38); c.lineTo(x+i*4.5+(i*1.2),y-46+Math.abs(i)*2); c.lineTo(x+i*4.5+3.5,y-38); } c.fill(); }
+  if(st==='Chignon'){ c.beginPath(); c.arc(x,y-41,6,0,7); c.fill(); }
+  if(dir===2){ c.beginPath(); c.arc(x,y-28,11.5,0,7); c.fill();
+    if(st==='Queue de cheval'){ c.beginPath(); c.ellipse(x,y-19,4.5,9,0,0,7); c.fill(); } }
+  else { const ox=dir===1?3:dir===3?-3:0;
+    c.fillStyle=cheveux; c.beginPath();
+    if(st==='Courts'||st==='Hérissés'){ c.moveTo(x-11,y-31); c.lineTo(x-5,y-34); c.lineTo(x-1,y-30); c.lineTo(x+4,y-34); c.lineTo(x+11,y-31); c.lineTo(x+11,y-35); c.lineTo(x-11,y-35); }   // mèches courtes
+    else if(st==='Carré') c.rect(x-11,y-36,22,5);                                                                       // frange droite
+    else if(st==='Queue de cheval') c.ellipse(x-3+ox,y-33,8,3,.2,0,7);                                                  // mèche sur le côté
+    else if(st==='Boucles'){ [-6,0,6].forEach(d=>{ c.moveTo(x+d+ox+3.5,y-33); c.arc(x+d+ox,y-33,3.5,0,7); }); }
+    else { c.ellipse(x-4+ox,y-33,6,3,.3,0,7); c.ellipse(x+5+ox,y-33,5,2.6,-.3,0,7); }                                   // frange
+    c.fill();
     c.fillStyle='#2a1d14'; c.beginPath(); c.arc(x-4+ox,y-25,1.8,0,7); c.arc(x+4+ox,y-25,1.8,0,7); c.fill();
     c.fillStyle='#ffb3a066'; c.beginPath(); c.arc(x-7+ox,y-21,2.5,0,7); c.arc(x+7+ox,y-21,2.5,0,7); c.fill(); }
   dChapeau(c,x,y,tn.chapeau,p.dir);

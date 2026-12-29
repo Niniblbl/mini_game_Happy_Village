@@ -9,16 +9,40 @@ function obscurite(){ const h=heure(); return h<5||h>=21?.6 : h<7?.6*(7-h)/2 : h
 function nouvelleJournee(){
   const j=aujourdhui(); if(S.jour===j) return;
   S.jour=j;
-  HABITANTS.forEach(h=>{ const q=S.quetes[h.id]; if(!q||q.fait){ const [n,k]=DEMANDES[Math.floor(alea()*DEMANDES.length)]; S.quetes[h.id]={n,k,fait:false}; } });
+  departsEtArrivees();
+  residents().forEach(h=>{ const q=S.quetes[h.id]; if(!q||q.fait){ const [n,k]=DEMANDES[Math.floor(alea()*DEMANDES.length)]; S.quetes[h.id]={n,k,fait:false}; } });
   majQuetes(); sauver();
 }
 
+// ---------- Départs et arrivées ----------
+const JOURS_PENSIF=6, JOURS_DEPART=10;
+const joursDepuis=d=>{ if(!d) return 0; const [a,m,j]=d.split('-').map(Number), t=new Date(); t.setHours(12,0,0,0); return Math.round((t-new Date(a,m-1,j,12))/864e5); };
+const pensif=h=>resident(h) && joursDepuis(S.vu[h.id])>=JOURS_PENSIF;
+function departsEtArrivees(){
+  const j=aujourdhui();
+  residents().forEach(h=>{ if(!S.vu[h.id]) S.vu[h.id]=j; });
+  // un habitant délaissé trop longtemps quitte l'île (un seul par jour, et il en reste toujours au moins 2)
+  const partant=residents().filter(h=>joursDepuis(S.vu[h.id])>=JOURS_DEPART).sort((a,b)=>joursDepuis(S.vu[b.id])-joursDepuis(S.vu[a.id]))[0];
+  if(partant && S.residents.length>2){
+    S.residents=S.residents.filter(x=>x!==partant.id); S.amitie[partant.id]=0; delete S.quetes[partant.id]; delete S.annonces[partant.id]; delete S.cadeaux[partant.id];
+    S.depart={id:partant.id, jour:j};
+    setTimeout(()=>ouvrirDialogue('Une lettre',[`${partant.nom} a quitté l'île…`, `« Tu ne venais plus me voir, alors je suis parti${fem(partant)?'e':''} chercher une autre île. Prends soin des autres pour moi. — ${partant.nom} »`]),900);
+  }
+  // un nouvel habitant emménage (annoncé la veille, quand on est devenu meilleur ami avec quelqu'un)
+  if(S.arrivees>0 && S.residents.length<MAX_HABITANTS){
+    const nouveau=habs.find(h=>!resident(h) && !(S.depart && S.depart.id===h.id && S.depart.jour===j));
+    if(nouveau){ S.residents.push(nouveau.id); S.arrivees--; S.amitie[nouveau.id]=0; S.vu[nouveau.id]=j;
+      setTimeout(()=>toast(`${nouveau.nom} vient d'emménager sur l'île ! Va lui dire bonjour.`),1400); }
+  }
+}
 function quetePour(h){ return S.quetes[h.id]; }
 function recompense(q){ return Math.round(ITEMS[q.n].v*q.k*1.5/10)*10+50; }
 
 function parler(h){
   const nuit=obscurite()>.3, q=quetePour(h), lignes=[];
-  lignes.push(nuit? h.nuit[0] : h.lignes[Math.floor(alea()*h.lignes.length)]);
+  if(pensif(h)) lignes.push(`Oh, te revoilà ! Ça faisait si longtemps… Je pensais quitter l'île, tu sais. Mais puisque tu es venu${eJ()} me voir, je reste !`);
+  else lignes.push(nuit? h.nuit[0] : h.lignes[Math.floor(alea()*h.lignes.length)]);
+  S.vu[h.id]=aujourdhui();
   lignes.push(...lignesVie(h));
   if(q && !q.fait){
     if((S.sac[q.n]||0)>=q.k){
@@ -45,7 +69,9 @@ function gagnerAmitie(h,n,suite){
   if(S.amitie[h.id]>=3 && !S.cadeaux[h.id]){ S.cadeaux[h.id]=1; ajouter(h.cadeau); suite.push(`On est de vrais amis maintenant… Je t'offre ${h.cadeauTxt} !`); }
   if(S.amitie[h.id]>=3 && !S.annonces.atelier){ S.annonces.atelier=1; suite.push('Oh, et tu sais quoi ? Laine ouvre enfin son atelier de couture, à l\'ouest du musée. Va y faire un tour !'); }
   const chap=Object.keys(VETEMENTS).find(v=>VETEMENTS[v].ami===h.id);
-  if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${VETEMENTS[chap].art}. Passe le chercher à l'atelier !`); }
+  if(S.amitie[h.id]>=5 && !S.annonces[h.id]){ S.annonces[h.id]=1; suite.push(chap?`On est meilleurs amis pour la vie ! J'ai demandé à Laine de te coudre quelque chose rien que pour toi : ${VETEMENTS[chap].art}. Passe le chercher à l'atelier !`:'On est meilleurs amis pour la vie !');
+    if(S.residents.length+S.arrivees<MAX_HABITANTS){ S.arrivees++; const p=habs.filter(x=>!resident(x))[S.arrivees-1], f=p&&fem(p);
+      suite.push(`Au fait, j'ai parlé de notre île à ${f?'une amie':'un ami'} qui cherche un endroit où vivre. ${f?'Elle':'Il'} arrive demain, tu verras !`); } }
   majQuetes(); sauver(); verifierSucces();
 }
 

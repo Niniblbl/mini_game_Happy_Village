@@ -9,6 +9,7 @@ function agir(){
   if(scene!=='ile'){ agirInterieur(); return; }
   const [fx,fy]=devant();
   if(agirVisiteurs(fx,fy)) return;
+  if(agirFouille(fx,fy)) return;
   const h=habs.find(h=>!absent(h) && (Math.hypot(h.x-fx,h.y-fy)<26 || Math.hypot(h.x-J.x,h.y-J.y)<30));
   if(h){ h.dir=[2,3,0,1][J.dir]; parler(h); return; }
   const bq=batiments.find(b=>b.type==='boutique'), porte=[(bq.x+2)*T, (bq.y+2)*T+8];
@@ -23,14 +24,16 @@ function agir(){
   if(Math.hypot(fx-(mu.x+2)*T,fy-(mu.y+mu.h)*T)<32){ entrer('musee'); return; }
   for(const b of batiments) if(b.type==='maison' && Math.hypot(fx-(b.x+1.5)*T, fy-(b.y+b.h)*T)<30){
     const hb=habs.find(x=>x.id===b.hab.id), [a,z]=HORAIRES[hb.id];
+    if(!resident(hb)){ toast('Un terrain libre… Quelqu\'un viendra peut-être s\'installer ici un jour.'); return; }
     if(chezSoi(hb)) entrer(hb.id); else if(aLaFete(hb)){ toast(`Toc toc… ${hb.nom} est à la fête d'anniversaire de ${fete().nom} !`); bip(260,.08,'triangle'); } else { toast(`Toc toc… ${hb.nom} n'est pas là. À la maison de ${fmtH(a)} à ${fmtH(z)}.`); bip(260,.08,'triangle'); }
     return; }
   const gi=S.sol.findIndex(o=>Math.hypot(o.x-fx,o.y-fy)<22 || Math.hypot(o.x-J.x,o.y-(J.y-4))<18);
   if(gi>=0 && !peutPrendre(S.sol[gi].n)){ sacPlein(); return; }
   if(gi>=0){ const o=S.sol.splice(gi,1)[0]; ajouter(o.n); if(ITEMS[o.n].c==='mer') compter('ramasses'); toast('Tu as ramassé : '+o.n); bip(760); bip(1020,.06); return; }
   const bi=insectes.findIndex(b=>Math.hypot(b.x-fx,b.y-fy)<34);
+  if(bi>=0 && !outil('Filet')){ toast('Il te faut un filet pour attraper les insectes. Pépin en vend !'); bip(260,.08,'triangle'); return; }
   if(bi>=0 && !peutPrendre(insectes[bi].n)){ sacPlein('Pas de place pour cet insecte.'); return; }
-  if(bi>=0){ const b=insectes[bi]; const rare=ITEMS[b.n].p<3; if(alea()<(rare?.6:.85)){ insectes.splice(bi,1); ajouter(b.n); compterPrise(b.n); toast((ITEMS[b.n].rare?'Incroyable, une créature rare ! ':'')+'Attrapé : '+b.n+' !'); if(ITEMS[b.n].rare) bip(1560,.25); bip(660); bip(990,.12); } else { b.vx*=3; b.vy=-60; toast('Raté… il s\'est envolé !'); bip(220); } return; }
+  if(bi>=0){ const b=insectes[bi]; const rare=ITEMS[b.n].p<3; if(outil('Filet')==='Filet doré' || alea()<(rare?.6:.85)){ insectes.splice(bi,1); ajouter(b.n); compterPrise(b.n); utiliser('Filet'); toast((ITEMS[b.n].rare?'Incroyable, une créature rare ! ':'')+'Attrapé : '+b.n+' !'); if(ITEMS[b.n].rare) bip(1560,.25); bip(660); bip(990,.12); } else { b.vx*=3; b.vy=-60; toast('Raté… il s\'est envolé !'); bip(220); } return; }
   const tx=Math.floor(fx/T), ty=Math.floor(fy/T), k=id(tx,ty), o=objet[k];
   if(o && (o.k==='arbre'||o.k==='palmier')){
     const st=S.arbres[k]||{n:3};
@@ -53,7 +56,7 @@ function agir(){
   if(pi>=0){ const p=S.plantes[pi];
     if(Date.now()-p.t<120000){ toast('Elle pousse… patience !'); return; }
     const n=FLEUR_DE[p.c]||'Fleur rose'; if(!peutPrendre(n)){ sacPlein('La fleur reste dans ton jardin.'); return; } S.plantes.splice(pi,1); ajouter(n); compter('fleursCueillies'); toast(`Tu as cueilli une ${n.toLowerCase()} !`); toast('Pose-la en vase ou offre-la à un habitant.'); bip(880,.06); bip(1180,.08); return; }
-  if(sol[k]===0||sol[k]===3){ commencerPeche(fx,fy,sol[k]===0?'mer':'mare'); return; }
+  if(sol[k]===0||sol[k]===3){ if(!outil('Canne à pêche')){ toast('Il te faut une canne à pêche pour pêcher. Pépin en vend !'); bip(260,.08,'triangle'); return; } commencerPeche(fx,fy,sol[k]===0?'mer':'mare'); return; }
   if(sel && ITEMS[sel].c==='deco'){
     const n=sel, e=emplacement(n,tx,ty);
     let ok=!chevauche(e,n,S.deco);
@@ -160,8 +163,8 @@ function ranger(){
 function dPose(){
   const p=J.pose;
   if(p.type==='assis'){ dJoueur({x:p.sx,y:p.sy+7,dir:0,bouge:false,pas:0,assis:true}); return; }
-  const tn=S.tenue, fille=tn.genre!=='m', hx=p.X+p.w/2, hy=p.Y+15, cheveux='#5b3a24';
-  if(fille){ g.fillStyle=cheveux; g.beginPath(); g.ellipse(hx,hy+1,15,12,0,0,7); g.fill(); }        // cheveux étalés sur l'oreiller
+  const tn=S.tenue, st=coiffureDe(tn), hx=p.X+p.w/2, hy=p.Y+15, cheveux=couleurDe(tn);
+  if(!['Courts','Hérissés'].includes(st)){ g.fillStyle=cheveux; g.beginPath(); g.ellipse(hx,hy+1,15,12,0,0,7); g.fill(); }        // cheveux étalés sur l'oreiller
   g.fillStyle='#ffd9b8'; g.beginPath(); g.arc(hx,hy+2,10,0,7); g.fill();
   g.fillStyle=cheveux; g.beginPath(); g.arc(hx,hy-1,10.5,Math.PI,0); g.fill();
   g.strokeStyle='#2a1d14'; g.lineWidth=1.5; [-4,4].forEach(o=>{ g.beginPath(); g.arc(hx+o,hy+3,2,.15*Math.PI,.85*Math.PI); g.stroke(); });   // yeux fermés
@@ -193,10 +196,10 @@ function dAide(largeur){
 }
 let secousse=0, arbreSecoue=-1;
 
-function commencerPeche(x,y,hab){ peche={phase:'attente', x, y, hab, t:performance.now()+1500+alea()*3500}; toast('Tu lances ta ligne… attends que ça morde !'); bip(300,.12,'triangle'); }
+function commencerPeche(x,y,hab){ const dore=outil('Canne à pêche')==='Canne à pêche dorée'; peche={phase:'attente', x, y, hab, t:performance.now()+(dore?900+alea()*1800:1500+alea()*3500)}; toast('Tu lances ta ligne… attends que ça morde !'); bip(300,.12,'triangle'); }
 function attraperPoisson(){
   const h=heure(), liste=Object.keys(ITEMS).filter(n=>{ const it=ITEMS[n]; if(it.hab!==peche.hab) return false; const [a,b]=it.h; return ((h>=a&&h<b)||(h+24>=a&&h+24<b)) && creaturePossible(it); });
   let tot=liste.reduce((s,n)=>s+ITEMS[n].p,0), r=alea()*tot, n=liste[0];
   for(const m of liste){ r-=ITEMS[m].p; if(r<=0){ n=m; break; } }
-  peche=null; if(!peutPrendre(n)){ sacPlein(`Tu relâches ${n.toLowerCase()==='raie'?'la raie':'le poisson'} dans l'eau.`); return; } ajouter(n); compterPrise(n); toast((ITEMS[n].rare?'Incroyable, un poisson rare ! ':'')+`Tu as pêché : ${n} !`); if(ITEMS[n].rare) bip(1560,.25); bip(660); bip(880,.1); bip(1320,.2);
+  peche=null; if(!peutPrendre(n)){ sacPlein(`Tu relâches ${n.toLowerCase()==='raie'?'la raie':'le poisson'} dans l'eau.`); return; } ajouter(n); compterPrise(n); utiliser('Canne à pêche'); toast((ITEMS[n].rare?'Incroyable, un poisson rare ! ':'')+`Tu as pêché : ${n} !`); if(ITEMS[n].rare) bip(1560,.25); bip(660); bip(880,.1); bip(1320,.2);
 }

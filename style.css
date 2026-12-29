@@ -131,3 +131,12 @@ kbd{background:#f3e1aa;color:#3b2a1a;border-radius:6px;padding:0 6px;font:inheri
 /* coffre */
 .fen .coffre .ligne .btns{display:flex;gap:4px}
 .fen .coffre .ligne .btns button{padding:4px 10px;font-size:13px}
+
+.quete .triste{color:#c0392b;font-weight:700}
+
+/* usure des outils dans le sac */
+.case .usure{position:absolute;left:10%;bottom:5px;height:4px;border-radius:2px;background:#5fcf9a}
+
+/* salon de Frisette */
+.fen .papiers.coupes{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.fen .papiers.coupes canvas{aspect-ratio:48/56;width:60%;margin:0 auto;border:0;background:#fff8e6}

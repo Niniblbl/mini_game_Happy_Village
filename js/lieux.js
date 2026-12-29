@@ -39,15 +39,20 @@ const meublesPiece=()=>scene==='tente'?S.tente:PIECES[scene].meubles;
 // ---------- Entrer / sortir ----------
 let scene='ile', retour=null;
 // chez soi : à ses horaires, le jour de sa fête, ou quand il nous a invités
-const chezSoi=h=>{ const [a,b]=HORAIRES[h.id], x=heure(); const f=fete(); return (x>=a && x<b && !(f && f.id!==h.id)) || (f && f.id===h.id) || invite(h); };
-const absent=h=>h.dedans || chezSoi(h) || aLaFete(h);
+// habitant installé sur l'île (les autres ont seulement un terrain libre)
+const resident=h=>S.residents.includes(h.id);
+const residents=()=>habs.filter(resident);
+const chezSoi=h=>{ if(!resident(h)) return false; const [a,b]=HORAIRES[h.id], x=heure(); const f=fete(); return (x>=a && x<b && !(f && f.id!==h.id)) || (f && f.id===h.id) || invite(h); };
+const absent=h=>!resident(h) || h.dedans || chezSoi(h) || aLaFete(h);
 const fmtH=x=>Math.floor(x)+'h'+String(Math.round(x%1*60)).padStart(2,'0');
 const posIle=()=>scene==='ile'?[J.x,J.y]:[retour.x,retour.y];
 function entrer(id){ J.pose=null;
   const p=PIECES[id]; PW=p.w||12; PH=p.h||10; PD=Math.floor(PW/2)-1;
   retour={x:J.x,y:J.y}; scene=id; peche=null; J.x=(PD+1)*T; J.y=(PH-1)*T-8; J.dir=2;
   const h=habs.find(x=>x.id===id);
-  if(h){ h.dedans=true; h.ix=8.5*T; h.iy=5*T+20; h.icible=null; h.ipause=1.5; h.idir=0; h.ipas=0; toast(`${h.nom} : « Oh, de la visite ! Entre, entre ! »`); }
+  // l'habitant apparaît sur une case libre de sa maison (jamais dans un meuble)
+  const place=[[8.5,5.6],[8.5,6.6],[6.5,6.6],[9.5,7.6],[3.5,7.6],[2.5,6.6]].map(([a,b])=>[a*T,b*T+20]).find(([a,b])=>!bloqueInt(a,b,false))||[8.5*T,7*T];
+  if(h){ h.dedans=true; h.ix=place[0]; h.iy=place[1]; h.icible=null; h.ipause=1.5; h.idir=0; h.ipas=0; toast(`${h.nom} : « Oh, de la visite ! Entre, entre ! »`); }
   else if(id==='musee') toast('Plume : « Hou hou ! Bienvenue au musée de l\'île ! »');
   else toast(S.tente.length?'Ta tente, ton petit nid douillet.':'Ta tente est encore vide… Pépin vend des meubles !');
   bip(600,.06,'triangle'); bip(800,.08,'triangle');

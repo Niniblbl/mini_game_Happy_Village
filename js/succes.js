@@ -16,7 +16,7 @@ const SUCCES=[
   {id:'bouquet', nom:'Bouquet d\'amitié',     desc:'Offrir 5 fleurs',                       st:'fleursOffertes', but:5, rec:400},
   {id:'dem5',    nom:'Serviable',             desc:'Remplir 5 demandes',                    st:'demandes', but:5,  rec:400},
   {id:'dem20',   nom:'Pilier du village',     desc:'Remplir 20 demandes',                   st:'demandes', but:20, rec:1200},
-  {id:'amis',    nom:'Ami de tous',           desc:'3 ♥ avec chaque habitant',              val:()=>HABITANTS.filter(h=>(S.amitie[h.id]||0)>=3).length, but:3, rec:800},
+  {id:'amis',    nom:'Ami de tous',           desc:'3 ♥ avec chaque habitant',              val:()=>residents().length&&residents().every(h=>(S.amitie[h.id]||0)>=3)?3:Math.min(2,residents().filter(h=>(S.amitie[h.id]||0)>=3).length), but:3, rec:800},
   {id:'meilleur',nom:'Meilleurs amis',        desc:'5 ♥ avec un habitant',                  val:()=>Math.max(0,...HABITANTS.map(h=>S.amitie[h.id]||0)), but:5, rec:800},
   {id:'vente',   nom:'Commerçant',            desc:'Gagner 5 000 écus en vendant',          st:'ventes',   but:5000, rec:500},
   {id:'deco',    nom:'Décorateur',            desc:'Poser 10 meubles ou décorations',       st:'meubles',  but:10, rec:400},
@@ -32,9 +32,14 @@ const SUCCES=[
   {id:'musee10', nom:'Conservateur en herbe', desc:'Donner 10 créatures au musée',          val:()=>ENCY.filter(n=>S.musee[n]).length, but:10, rec:600},
   {id:'musee',   nom:'Musée complet',         desc:'Remplir toutes les vitrines du musée',  val:()=>ENCY.filter(n=>S.musee[n]).length, but:ENCY.length, rec:5000}
 ];
+SUCCES.push(
+  {id:'coiffure', nom:'Nouvelle tête', desc:'S\'offrir une coupe ou une couleur chez Frisette', st:'coiffures', but:1, rec:200},
+  {id:'fossile1', nom:'Archéologue en herbe', desc:'Déterrer un fossile', st:'fossiles', but:1, rec:200},
+  {id:'fossile10',nom:'Paléontologue', desc:'Déterrer 10 fossiles', st:'fossiles', but:10, rec:800},
+  {id:'outils', nom:'Tout en or', desc:'Avoir les trois outils dorés', val:()=>['Canne à pêche dorée','Filet doré','Pelle dorée'].filter(n=>S.sac[n]>0||S.coffre[n]>0).length, but:3, rec:3000});
 const valeurSucces=s=>s.val?s.val():(S.stats[s.st]||0);
 
-function compter(st,n=1){ S.stats[st]=(S.stats[st]||0)+n; verifierSucces(); }
+function compter(st,n=1){ S.stats[st]=(S.stats[st]||0)+n; verifierSucces(); verifierDores(); }
 // à chaque prise : rare ? sous la pluie ? saison du jour
 function compterPrise(n){
   const it=ITEMS[n]; S.saisonsVues=S.saisonsVues||{}; S.saisonsVues[saison()]=1;

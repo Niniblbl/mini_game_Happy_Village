@@ -36,16 +36,28 @@ function demarrer(data){
   if(data && data.ecus!==undefined) charge=data;
   else { try{ charge=JSON.parse(localStorage.getItem(SAUV)||'null'); }catch(e){} }
   S=Object.assign(nouvelEtat(), charge||{});
+  // sauvegarde d'avant l'agrandissement de l'île : on décale tout ce qui est posé dehors
+  if(charge && !charge.v){ const [ox,oy]=DECALAGE;
+    S.deco.forEach(d=>{ d.x+=ox; d.y+=oy; }); S.plantes.forEach(p=>{ p.x+=ox; p.y+=oy; });
+    S.sol.forEach(o=>{ o.x+=ox*T; o.y+=oy*T; }); if(S.joueur) S.joueur=[S.joueur[0]+ox*T, S.joueur[1]+oy*T];
+    S.arbres={}; }
+  S.v=2;
+  // un arbre ou un rocher ne doit pas pousser sous un objet posé ou une plante
+  S.deco.forEach(d=>{ const [w,h]=dims(d); for(let j=d.y;j<d.y+h;j++) for(let i=d.x;i<d.x+w;i++){ const o=objet[id(i,j)]; if(o && o.k!=='bonhomme') objet[id(i,j)]=null; } });
+  S.plantes.forEach(p=>{ objet[id(p.x,p.y)]=null; });
   S.deco=S.deco.filter(d=>{ const [w,h]=dims(d); for(let j=d.y;j<d.y+h;j++) for(let i=d.x;i<d.x+w;i++) if(bati[id(i,j)]){ S.sac[d.n]=(S.sac[d.n]||0)+1; return false; } return true; });
   S.plantes=S.plantes.filter(p=>!bati[id(p.x,p.y)]);
   S.sol=S.sol.filter(o=>{ const s=sol[id(Math.floor(o.x/T),Math.floor(o.y/T))]; return s===1||s===2; });
   [J.x,J.y]=S.joueur; if(bloque(J.x,J.y)){ J.x=TENTE[0]*T+32; J.y=(TENTE[1]+2)*T+20; }
   window.claude?.hot?.snapshot?.(()=>{ S.joueur=posIle(); return S; });
-  S.stats=S.stats||{}; S.succes=S.succes||{}; S.coffre=S.coffre||{};
+  S.stats=S.stats||{}; S.succes=S.succes||{}; S.coffre=S.coffre||{}; S.usure=S.usure||{}; S.coiffures=S.coiffures||{}; S.couleurs=S.couleurs||{};
+  S.residents=S.residents||[...RESIDENTS_DEPART]; S.vu=S.vu||{}; S.arrivees=S.arrivees||0;
+  // anciennes parties : chaque habitant déjà à 5 cœurs fait venir un nouvel habitant
+  if(!S.arriveesMigre){ S.arriveesMigre=1; S.arrivees+=Math.min(MAX_HABITANTS-S.residents.length, S.residents.filter(i=>S.annonces[i]).length); }
   majBonhomme(); dessinerFond(); nouvelleJournee(); majSac(); majQuetes(); majEncy(); majHud(); verifierSucces();
   const intro=document.getElementById('p-intro'); intro.style.display='block';
   intro.querySelectorAll('canvas[data-i]').forEach(c=>{ c.width=c.height=68; const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,1,1,32); });
-  const jouer=()=>{ intro.style.display='none'; cv.focus(); if(!charge) setTimeout(()=>ouvrirDialogue('Bienvenue',['Bienvenue à Happy Village !','Secoue les arbres, pêche face à l\'eau, attrape des insectes et ramasse des coquillages sur la plage.','Les habitants ont souvent un petit service à te demander. Et Pépin, à la boutique, rachète tout. Bonne balade !']),300); };
+  const jouer=()=>{ intro.style.display='none'; cv.focus(); if(!charge) setTimeout(()=>ouvrirDialogue('Bienvenue',['Bienvenue à Happy Village !','Secoue les arbres et ramasse des coquillages sur la plage : Pépin, à la boutique, te les rachète.','Avec tes premiers écus, achète-lui une canne à pêche, un filet ou une pelle pour pêcher, attraper des insectes et déterrer des fossiles.','Les habitants ont souvent un petit service à te demander. Et Pépin, à la boutique, rachète tout. Bonne balade !']),300); };
   document.getElementById('b-jouer').onclick=jouer; document.getElementById('b-jouer').focus();
   requestAnimationFrame(t=>{ dernier=t; boucle(t); });
 }

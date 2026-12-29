@@ -1,15 +1,15 @@
 // Happy Village · La vie entre habitants : ils discutent quand ils se croisent, fêtent leur anniversaire et t'invitent chez eux
 // ---------- Anniversaires ----------
-const ANNIVERSAIRES={moka:[3,21], brioche:[2,14], gaston:[12,30]};        // [mois, jour]
+const ANNIVERSAIRES={moka:[3,21], brioche:[2,14], gaston:[12,30], cannelle:[10,3], pistache:[7,8], glacon:[1,15], praline:[5,12], biscotte:[9,22], minuit:[10,31]};        // [mois, jour]
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const dateAnniv=h=>`${ANNIVERSAIRES[h.id][1]} ${MOIS[ANNIVERSAIRES[h.id][0]-1]}`;
 const estLeJour=(h,dec=0)=>{ const d=new Date(); d.setDate(d.getDate()+dec); const [m,j]=ANNIVERSAIRES[h.id]; return d.getMonth()+1===m && d.getDate()===j; };
 const HORAIRE_FETE=[10,20];
 // accords : habitants (Gaston est le seul garçon) et personnage du joueur
-const fem=h=>h.id!=='gaston';
+const fem=h=>!['gaston','pistache','glacon','minuit'].includes(h.id);
 const eJ=()=>S.tenue&&S.tenue.genre==='m'?'':'e';
 // l'habitant dont c'est l'anniversaire aujourd'hui, si la fête a lieu en ce moment
-const fete=()=>{ const h=heure(); if(h<HORAIRE_FETE[0]||h>=HORAIRE_FETE[1]) return null; return habs.find(x=>estLeJour(x))||null; };
+const fete=()=>{ const h=heure(); if(h<HORAIRE_FETE[0]||h>=HORAIRE_FETE[1]) return null; return habs.find(x=>resident(x)&&estLeJour(x))||null; };
 const aLaFete=h=>{ const f=fete(); return !!f && f.id!==h.id; };       // invité chez celui qui fête
 
 // ---------- Invitations ----------
@@ -17,8 +17,9 @@ const aLaFete=h=>{ const f=fete(); return !!f && f.id!==h.id; };       // invit�
 const CRENEAUX=[[9,10.5],[19,20.5],[20,21.5]];
 function invitationDuJour(){
   const j=aujourdhui(); if(hash01('invit'+j)>.6) return null;
-  const amis=habs.filter(h=>(S.amitie[h.id]||0)>=1 && !estLeJour(h)); if(!amis.length) return null;
-  const h=amis[Math.floor(hash01('qui'+j)*amis.length)], c=CRENEAUX[Math.floor(hash01('quand'+j)*CRENEAUX.length)];
+  const amis=residents().filter(h=>(S.amitie[h.id]||0)>=1 && !estLeJour(h)); if(!amis.length) return null;
+  const h=amis[Math.floor(hash01('qui'+j)*amis.length)], [ha,hz]=HORAIRES[h.id], libres=CRENEAUX.filter(([a,b])=>b<=ha||a>=hz); if(!libres.length) return null;
+  const c=libres[Math.floor(hash01('quand'+j)*libres.length)];
   return {h, de:c[0], a:c[1], quoi:['une tisane','des crêpes','un jeu de cartes','regarder les étoiles','une part de tarte'][Math.floor(hash01('quoi'+j)*5)]};
 }
 const invite=h=>{ const v=invitationDuJour(), x=heure(); return !!v && v.h.id===h.id && x>=v.de && x<v.a; };
@@ -43,7 +44,7 @@ function sujets(a,b){
   if(sa==='printemps') l.push(['Les pommiers sont en fleurs !', 'Ça sent si bon partout.']);
   if(sa==='ete') l.push(['Il fait chaud aujourd\'hui !', 'Vivement la baignade.']);
   if(sa==='hiver') l.push(['Brrr, j\'ai froid aux oreilles.', 'Je te tricote une écharpe ?']);
-  habs.forEach(h=>{ if(estLeJour(h,1)) l.push([`Demain, c'est l'anniversaire de ${h.id===b.id?'quelqu\'un…':h.nom} !`, h.id===b.id?'Chut, c\'est une surprise !':'Je lui prépare un cadeau !']); });
+  residents().forEach(h=>{ if(estLeJour(h,1)) l.push([`Demain, c'est l'anniversaire de ${h.id===b.id?'quelqu\'un…':h.nom} !`, h.id===b.id?'Chut, c\'est une surprise !':'Je lui prépare un cadeau !']); });
   const v=invitationDuJour(); if(v && v.h.id===a.id && heure()<v.a) l.push([`J'ai invité ${eJ()?'notre voisine':'notre voisin'} pour ${v.quoi} ce soir.`, 'Quelle bonne idée !']);
   return l[Math.floor(alea()*l.length)];
 }
@@ -78,15 +79,15 @@ function dDiscussion(){
   g.fillStyle='#3b2a1a'; g.fillText(txt,x,y);
 }
 // les habitants vont aussi se promener sur la place (pour s'y croiser)
-const PLACE=[24.5,17.5];
+const PLACE=[36.5,25.5];
 function cibleBalade(h){
   if(alea()<.35) return [(PLACE[0]+alea()*6-3)*T,(PLACE[1]+alea()*4-2)*T];
   return [(h.maison[0]+1.5+(alea()*8-4))*T,(h.maison[1]+3+(alea()*6-2))*T];
 }
 
 // ---------- Fête d'anniversaire (décor et invités dans la maison) ----------
-const PLACES_INVITES=[[3.5,7.2],[10.5,7.2],[6.5,7.6]];
-function invitesFete(){ const f=fete(); if(!f || scene!==f.id) return []; return habs.filter(h=>h.id!==f.id).map((h,i)=>({h,x:PLACES_INVITES[i][0]*T,y:PLACES_INVITES[i][1]*T})); }
+const PLACES_INVITES=[[3.5,7.2],[10.5,7.2],[8.5,7.6],[1.5,6.4],[10.5,5.6],[2.5,5.2]];
+function invitesFete(){ const f=fete(); if(!f || scene!==f.id) return []; return residents().filter(h=>h.id!==f.id).slice(0,PLACES_INVITES.length).map((h,i)=>({h,x:PLACES_INVITES[i][0]*T,y:PLACES_INVITES[i][1]*T})); }
 function dDecorFete(){
   // guirlande de fanions sur le mur, ballons et gâteau
   const cols=['#ff7a59','#ffd34d','#6fb7ff','#5fcf9a','#ff9fc0','#b49cff'];

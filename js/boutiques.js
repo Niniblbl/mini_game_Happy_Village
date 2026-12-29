@@ -2,12 +2,12 @@
 // ---------- Boutique ----------
 const fen=document.getElementById('boutique');
 function ouvrirBoutique(){
-  const achats=Object.keys(ITEMS).filter(n=>ITEMS[n].prix);
+  const achats=Object.keys(ITEMS).filter(n=>ITEMS[n].prix && debloque(n)), bloques=Object.keys(DORES).filter(n=>!debloque(n));
   const ventes=Object.keys(S.sac).filter(n=>S.sac[n]>0);
   fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Boutique de Pépin</h2>
   <p>« Bienvenue, bienvenue ! Je rachète tout ce que tu trouves sur l'île. » — Tu as <b>${S.ecus}</b> écus.</p>
   <p class="prix-jour"><canvas width="64" height="64" data-i="${prixDuJour()}" style="width:32px"></canvas><span>Prix du jour : <b>${prixDuJour()}</b> racheté(e) deux fois plus cher, <b>${prixVente(prixDuJour())} écus</b> pièce !</span></p><p class="info" aria-live="polite"></p>
-  <div class="cols"><div><h3>Acheter</h3>${achats.map(n=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n}</span><button data-a="${n}">${ITEMS[n].prix} écus</button></div>`).join('')}</div>
+  <div class="cols"><div><h3>Acheter</h3>${achats.map(n=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n}${ITEMS[n].usure?`<br><small>${ITEMS[n].usure} utilisations</small>`:''}</span><button data-a="${n}">${ITEMS[n].prix} écus</button></div>`).join('')}${bloques.map(n=>`<div class="ligne verrou"><canvas width="64" height="64" data-i="${n}" style="width:32px;opacity:.35"></canvas><span>${n}<br><small>Bientôt : après ${DORES[n][2]} (${Math.min(S.stats[DORES[n][0]]||0,DORES[n][1])}/${DORES[n][1]})</small></span><button disabled>Bloqué</button></div>`).join('')}</div>
   <div><h3>Vendre</h3>${ventes.length?ventes.map(n=>`<div class="ligne"><canvas width="64" height="64" data-i="${n}" style="width:32px"></canvas><span>${n} × ${S.sac[n]}${n===prixDuJour()?' <b class="bonus">×2</b>':''}</span><button data-v="${n}">${prixVente(n)} écus</button><button data-t="${n}">Tout</button></div>`).join(''):'<p>Ton sac est vide.</p>'}</div></div>`;
   fen.querySelectorAll('canvas').forEach(c=>{ const x=c.getContext('2d'); x.scale(2,2); icone(x,c.dataset.i,0,0,32); });
   fen.style.display='block';
@@ -42,7 +42,9 @@ function ouvrirAtelier(){
 // ---------- Armoire : se changer ----------
 function ouvrirArmoire(idx){
   fen.innerHTML=`<button class="ferme" id="b-ferme">Fermer</button><h2>Ton armoire</h2><p class="info" aria-live="polite">Choisis ta tenue : elle change tout de suite.</p>
-  <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div><h3>Personnage</h3><div class="habits">${[['f','Féminin'],['m','Masculin']].map(([n,nom])=>`<button class="habit${(S.tenue.genre||'f')===n?' on':''}" data-t="genre" data-n="${n}"><canvas width="96" height="112"></canvas><span>${nom}</span></button>`).join('')}</div>${TYPES_VET.map(([t,nom])=>{
+  <div class="armoire"><canvas id="ap-grand" width="192" height="224"></canvas><div><h3>Personnage</h3><div class="habits">${[['f','Féminin'],['m','Masculin']].map(([n,nom])=>`<button class="habit${(S.tenue.genre||'f')===n?' on':''}" data-t="genre" data-n="${n}"><canvas width="96" height="112"></canvas><span>${nom}</span></button>`).join('')}</div>
+    <h3>Coiffure</h3><div class="habits">${Object.keys(COIFFURES).filter(n=>!COIFFURES[n]||S.coiffures[n]).map(n=>`<button class="habit${coiffureDe(S.tenue)===n?' on':''}" data-t="coiffure" data-n="${n}"><canvas width="96" height="112"></canvas><span>${n}</span></button>`).join('')}</div>
+    <h3>Couleur des cheveux</h3><div class="habits">${Object.keys(COULEURS_CHEVEUX).filter(n=>!COULEURS_CHEVEUX[n][1]||S.couleurs[n]).map(n=>`<button class="habit${(S.tenue.cheveux||'Brun')===n?' on':''}" data-t="cheveux" data-n="${n}"><canvas width="96" height="112"></canvas><span>${n}</span></button>`).join('')}</div>${TYPES_VET.map(([t,nom])=>{
     const liste=Object.keys(VETEMENTS).filter(n=>VETEMENTS[n].type===t && S.garderobe[n]);
     if(t==='chapeau') liste.push('');
     return `<h3>${nom}</h3><div class="habits">${liste.map(n=>`<button class="habit${S.tenue[t]===n?' on':''}" data-t="${t}" data-n="${n}"><canvas width="96" height="112"></canvas><span>${n||'Sans chapeau'}</span></button>`).join('')}</div>`; }).join('')}

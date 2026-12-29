@@ -8,18 +8,22 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 
 ## Fonctionnalités
 
-- **Exploration** d'une île avec une plage, une mare, des pommiers, des palmiers et des fleurs sauvages.
+- **Exploration** d'une grande île (72 × 52 cases) avec une plage, une mare, des pommiers, des palmiers et des fleurs sauvages.
 - **Cueillette** : secouer les arbres pour faire tomber pommes et noix de coco, qui repoussent avec le temps.
 - **Pêche** en mer ou dans la mare : il faut réagir dès que le « ! » apparaît. Certains poissons ne sortent que la nuit (anguille, calmar, écrevisse), et deux poissons rares n'apparaissent qu'à heure fixe : le poisson-lune (10h–14h) et le poisson lanterne (minuit–4h).
 - **Insectes** : papillons, coccinelles et libellules le jour ; lucioles, phalènes et grillons la nuit. Deux insectes rares à heure fixe : le papillon arc-en-ciel (12h–14h) et le scarabée lunaire (22h–4h).
-- **Habitants** : Moka la hérissonne, Brioche la lapine et Gaston la grenouille confient chaque jour une petite demande. Après trois services rendus, ils offrent un cadeau.
+- **Habitants** : Moka la hérissonne, Brioche la lapine et Gaston la grenouille sont là au début ; chaque jour, ils confient une petite demande. Après trois services rendus, ils offrent un cadeau.
+- **Arrivées et départs** : à 5 cœurs avec un habitant, un de ses amis emménage le lendemain, jusqu'à 9 habitants (Cannelle la renarde, Pistache le cochon, Glaçon le pingouin, Praline la souris, Biscotte l'ourse, Minuit le chat), chacun avec sa maison et son intérieur. Un habitant qu'on ne vient plus voir devient pensif au bout de 6 jours et quitte l'île au bout de 10.
+- **Outils** vendus chez Pépin : canne à pêche, filet et pelle. Ils s'usent (40, 40 et 30 utilisations) et se cassent ; leurs versions dorées (200 utilisations, avec un petit bonus) se débloquent après 50 poissons, 50 insectes et 15 fossiles.
+- **Fossiles** : chaque jour, des fissures apparaissent dans l'herbe ; avec une pelle, on y déterre des fossiles à exposer dans la nouvelle aile du musée.
+- **Frisette la caniche**, coiffeuse de passage : 8 coupes et 10 couleurs de cheveux, à retrouver ensuite dans l'armoire.
 - **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne, un banc ou des meubles (lit, chaise, table, armoire, étagère, fauteuil, lampe, tapis), puis les planter ou les poser.
 - **Ta tente** : on y entre par la porte. Vide au départ, elle se meuble et se décore librement.
 - **Maisons des habitants** : chacun ouvre sa porte à certaines heures (Moka 11h00–12h30, Brioche 15h00–16h00, Gaston 17h00–18h30). Chaque intérieur a son thème : salon de thé cosy chez Moka, cœurs et nuages chez Brioche, pêche et aquarium chez Gaston. On peut s'y promener et parler à l'habitant, mais pas toucher à sa déco.
-- **Encyclopédie** de 36 créatures : 16 poissons, 16 insectes et 4 trésors de la mer. Une fois découverte, chaque créature indique quand la trouver (saison, météo, heures).
+- **Encyclopédie** de 42 pièces : 16 poissons, 16 insectes, 4 trésors de la mer et 6 fossiles. Une fois découverte, chaque créature indique quand la trouver (saison, météo, heures).
 - **Saisons** d'après la vraie date : fleurs de pommier au printemps, feuilles mortes en automne, neige, arbres et toits enneigés et bonhomme de neige en hiver. Certaines créatures ne sortent qu'en une saison (abeille, papillon citron, cigale, papillon morpho, mante religieuse, saumon, cabillaud).
 - **Météo** qui change toutes les 6 h de l'horloge : soleil, nuages, pluie, neige et arc-en-ciel après la pluie. Sous la pluie, les papillons se cachent mais l'escargot et l'esturgeon sortent ; sous la neige, la puce des neiges.
-- **Carnet de succès** : 30 objectifs (pêche, insectes, amitié, musée, déco, fêtes, bouteilles…) qui rapportent des écus.
+- **Carnet de succès** : 34 objectifs (pêche, insectes, fossiles, amitié, musée, déco, fêtes, bouteilles…) qui rapportent des écus.
 - **Sac et coffre** : le sac contient 15 sortes d'objets ; quand il est plein, un message prévient et rien ne disparaît (l'objet reste par terre, l'insecte s'envole, le poisson est relâché). Le coffre, vendu chez Pépin, se pose dans la tente ou dehors et stocke 40 sortes d'objets, partagées entre tous les coffres.
 - **Gribouille le raton laveur** passe certains jours sur la place avec sa charrette : il vend 5 papiers peints tirés au hasard parmi 14. On les pose dans sa tente (l'ancien revient dans le sac).
 - **Bouteille à la mer** : chaque jour, une bouteille s'échoue sur une plage différente, avec un petit message ou un poème signé « Anonyme ».
@@ -77,8 +81,9 @@ js/
   boutiques.js  boutique de Pépin, atelier de Laine, armoire
   saisons.js    saisons, météo, bonhomme de neige, prix du jour
   succes.js     carnet de succès
-  visiteurs.js  Gribouille et ses papiers peints, bouteille à la mer
+  visiteurs.js  Gribouille et ses papiers peints, Frisette la coiffeuse, bouteille à la mer
   vie.js        discussions entre habitants, anniversaires, invitations
+  outils.js     outils qui s'usent, versions dorées, fossiles
   actions.js    actions du joueur (agir, pêcher, cueillir, s'asseoir, ranger)
   boucle.js     mise à jour et rendu de chaque image
   interface.js  panneaux (sac, demandes, encyclopédie), HUD et horloge

@@ -29,6 +29,7 @@ function creaturePossible(it){
 // Texte des conditions d'apparition, pour l'encyclopédie
 function conditionsTxt(it){
   const p=[];
+  if(it.c==='fossile') return 'à déterrer avec une pelle';
   if(it.sai) p.push(it.sai.map(s=>NOMS_SAISON[s]).join(', '));
   if(it.meteo) p.push(it.meteo.map(m=>NOMS_METEO[m].toLowerCase()).join(', ')+' seulement');
   if(it.h && !(it.h[0]===0&&it.h[1]===24)) p.push(`${fmtH(it.h[0]%24)}–${fmtH(it.h[1]%24)}`);
@@ -105,7 +106,7 @@ function iconeMeteo(c,m){
 // ---------- Prix du jour chez Pépin ----------
 // Chaque jour, Pépin rachète un objet deux fois plus cher (choisi parmi ce qu'on peut trouver en cette saison)
 function prixDuJour(){
-  const liste=Object.keys(ITEMS).filter(n=>{ const it=ITEMS[n]; return ['poisson','insecte','mer','fruit'].includes(it.c) && !it.rare && !it.meteo && (!it.sai||it.sai.includes(saison())); });
+  const liste=Object.keys(ITEMS).filter(n=>{ const it=ITEMS[n]; return ['poisson','insecte','mer','fruit','fossile'].includes(it.c) && !it.rare && !it.meteo && (!it.sai||it.sai.includes(saison())); });
   return liste[Math.floor(hash01('prix'+aujourdhui())*liste.length)];
 }
 const prixVente=n=>ITEMS[n].v*(n===prixDuJour()?2:1);

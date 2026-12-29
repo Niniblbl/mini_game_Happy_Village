@@ -28,6 +28,14 @@ const ITEMS = {
   'Graines':{v:20,c:'graine',col:'#b5874a',prix:80}, 'Lanterne':{v:300,c:'deco',col:'#ffcf5a',prix:600},
   'Banc':{v:200,c:'deco',col:'#a06a3b',prix:400}, 'Théière':{v:500,c:'deco',col:'#7bb6a4'},
   'Plante en pot':{v:500,c:'deco',col:'#4f9a4a'},
+  // outils : à acheter chez Pépin, ils s'usent (usure = nombre d'utilisations) ; les dorés se débloquent plus tard
+  'Canne à pêche':{v:100,c:'outil',col:'#8a5a3c',prix:400,usure:40}, 'Filet':{v:100,c:'outil',col:'#8a5a3c',prix:400,usure:40}, 'Pelle':{v:120,c:'outil',col:'#8a5a3c',prix:500,usure:30},
+  'Canne à pêche dorée':{v:1250,c:'outil',col:'#e9b52a',prix:5000,usure:200,base:'Canne à pêche',dore:1},
+  'Filet doré':{v:1250,c:'outil',col:'#e9b52a',prix:5000,usure:200,base:'Filet',dore:1},
+  'Pelle dorée':{v:1500,c:'outil',col:'#e9b52a',prix:6000,usure:200,base:'Pelle',dore:1},
+  // fossiles : déterrés avec une pelle, exposés au musée
+  'Ammonite':{v:600,c:'fossile',col:'#c9a477',p:5}, 'Trilobite':{v:700,c:'fossile',col:'#8a7a66',p:5}, 'Dent de requin':{v:500,c:'fossile',col:'#efe8d6',p:6},
+  'Fougère fossile':{v:400,c:'fossile',col:'#9aa68a',p:6}, 'Œuf de dinosaure':{v:1200,c:'fossile',col:'#d9cdb0',p:2}, 'Crâne de tricératops':{v:2500,c:'fossile',col:'#e3d8bf',p:1,rare:1},
   'Ballon':{v:200,c:'deco',col:'#ff7a59'},   // souvenir d'une fête d'anniversaire
   // Fleurs cueillies dans le jardin : on les pose en vase (dehors ou dans la tente) ou on les offre aux habitants
   'Fleur rouge':{v:60,c:'deco',col:'#ff5a6b',fleur:1}, 'Fleur jaune':{v:60,c:'deco',col:'#ffd34d',fleur:1}, 'Fleur blanche':{v:60,c:'deco',col:'#ffffff',fleur:1},
@@ -41,21 +49,43 @@ const ITEMS = {
 // Place occupée au sol (largeur, hauteur en cases) ; 1 x 1 par défaut
 const FOOT = {'Lit':[2,2],'Table':[2,1],'Tapis':[2,2],'Armoire':[2,1],'Étagère':[2,1]};
 // Heures où chaque habitant est chez lui (on peut alors entrer)
-const HORAIRES = {moka:[11,12.5], brioche:[15,16], gaston:[17,18.5]};
-const ENCY = Object.keys(ITEMS).filter(n=>['poisson','insecte','mer'].includes(ITEMS[n].c));
+const HORAIRES = {moka:[11,12.5], brioche:[15,16], gaston:[17,18.5], cannelle:[9,10], pistache:[13,14], glacon:[19,20.5], praline:[10,11], biscotte:[14,15], minuit:[21,22.5]};
+const ENCY = Object.keys(ITEMS).filter(n=>['poisson','insecte','mer','fossile'].includes(ITEMS[n].c));
 const HABITANTS = [
-  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[15,9],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',cadeauTxt:'ma théière',fleur:'Fleur jaune',fleurTxt:'les fleurs jaunes',
+  {id:'moka',nom:'Moka',esp:'herisson',corps:'#8a5a3c',visage:'#ecd0a8',maison:[27,17],toit:'#c9603f',mur:'#f4e2c0',cadeau:'Théière',cadeauTxt:'ma théière',fleur:'Fleur jaune',fleurTxt:'les fleurs jaunes',
    lignes:["Oh, bonjour ! Je viens de préparer du thé à la camomille.","Les journées passent si doucement ici… j'adore ça.","Tu sais que les hérissons ronflent ? Moi, jamais. Enfin… je crois."],
    nuit:["Tu ne dors pas ? Moi non plus. J'aime écouter les vagues."]},
-  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[27,8],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',cadeauTxt:'ma plante en pot',fleur:'Fleur rose',fleurTxt:'les fleurs roses',
+  {id:'brioche',nom:'Brioche',esp:'lapin',corps:'#f3e3c8',visage:'#fff5e6',maison:[39,16],toit:'#6f8fd8',mur:'#fff1dc',cadeau:'Plante en pot',cadeauTxt:'ma plante en pot',fleur:'Fleur rose',fleurTxt:'les fleurs roses',
    lignes:["Coucou ! Tu as vu ? Les papillons sont de sortie !","Je m'entraîne pour faire le tour de l'île en courant. Hop hop !","Un jour, j'aurai le plus beau jardin de l'île. Tu verras !"],
    nuit:["Chut… les lucioles sont sorties. C'est magique, non ?"]},
-  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[31,19],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',cadeauTxt:'mon nénuphar en pot',fleur:'Fleur blanche',fleurTxt:'les fleurs blanches',
+  {id:'gaston',nom:'Gaston',esp:'grenouille',corps:'#6fbf4f',visage:'#cfeaa9',maison:[43,27],toit:'#3f8f6b',mur:'#e9f1d8',cadeau:'Nénuphar en pot',cadeauTxt:'mon nénuphar en pot',fleur:'Fleur blanche',fleurTxt:'les fleurs blanches',
    lignes:["Croâ… la mare est bien calme aujourd'hui.","Un jour, je pêcherai le brochet géant. Un jour…","Il paraît que les raies sortent en fin de journée. Croâ !"],
-   nuit:["La nuit, les poissons-chats viennent près du bord. Croâ…"]}
+   nuit:["La nuit, les poissons-chats viennent près du bord. Croâ…"]},
+  // ils emménagent plus tard, quand on devient meilleur ami avec un habitant (9 habitants au maximum)
+  {id:'cannelle',nom:'Cannelle',esp:'renard',corps:'#e0823d',visage:'#fff1e0',maison:[15,22],toit:'#a8462f',mur:'#f6e7d2',cadeau:'Lanterne',cadeauTxt:'ma lanterne',fleur:'Fleur rouge',fleurTxt:'les fleurs rouges',
+   lignes:["Bonjour ! Je termine un roman policier, le coupable est… non, je ne dis rien !","J'adore l'odeur des pages d'un vieux livre.","Tu as remarqué ? Les feuilles des arbres chantent quand il y a du vent."],
+   nuit:["Je lis toujours un chapitre avant de dormir. Ou trois."]},
+  {id:'pistache',nom:'Pistache',esp:'cochon',corps:'#f4b6c2',visage:'#ffd6de',maison:[18,34],toit:'#c94f5f',mur:'#fff3e6',cadeau:'Table',cadeauTxt:'ma petite table',fleur:'Fleur violette',fleurTxt:'les fleurs violettes',
+   lignes:["Salut ! Tu sens ? J'ai fait des crêpes. Enfin… j'ai essayé.","Le secret d'une bonne tarte, c'est beaucoup de pommes. Beaucoup !","Un jour, j'ouvrirai un restaurant sur la plage. Tu seras mon premier client !"],
+   nuit:["Un petit en-cas de minuit ? Non ? Tant pis, plus pour moi !"]},
+  {id:'glacon',nom:'Glaçon',esp:'pingouin',corps:'#2f3a4a',visage:'#ffffff',maison:[27,12],toit:'#5b8fc9',mur:'#eaf4fb',cadeau:'Lampe',cadeauTxt:'ma lampe',fleur:'Fleur blanche',fleurTxt:'les fleurs blanches',
+   lignes:["Brrr… pardon, c'est une habitude. Il ne fait même pas froid !","Je glisse sur le ventre jusqu'à la plage. Tu veux essayer ?","Un jour, j'irai voir les icebergs. Mais pas trop longtemps."],
+   nuit:["La nuit, la mer est toute noire et toute calme. J'adore."]},
+  {id:'praline',nom:'Praline',esp:'souris',corps:'#c9c3bd',visage:'#efe9e4',maison:[51,12],toit:'#d98fb0',mur:'#fff5f8',cadeau:'Étagère',cadeauTxt:'mon étagère',fleur:'Fleur rose',fleurTxt:'les fleurs roses',
+   lignes:["Coucou ! Je couds une couverture en patchwork. Elle fait déjà la taille d'un mouchoir !","Les petites choses rendent la vie plus douce, tu ne trouves pas ?","J'ai trouvé un bouton doré par terre. C'est mon trésor !"],
+   nuit:["Chut, je fais un peu de couture à la bougie."]},
+  {id:'biscotte',nom:'Biscotte',esp:'ours',corps:'#a8794f',visage:'#e8c9a3',maison:[55,24],toit:'#8a5a36',mur:'#f6ead6',cadeau:'Fauteuil',cadeauTxt:'mon fauteuil',fleur:'Fleur jaune',fleurTxt:'les fleurs jaunes',
+   lignes:["Bonjour bonjour ! Tu veux un peu de miel ? J'en mets partout.","Une bonne sieste après le déjeuner, c'est sacré.","Les abeilles sont mes amies. Enfin, elles ne le savent pas encore."],
+   nuit:["Hmm ? Je ne dormais pas… je réfléchissais les yeux fermés."]},
+  {id:'minuit',nom:'Minuit',esp:'chat',corps:'#2f2a33',visage:'#45404a',maison:[47,37],toit:'#4b3d6e',mur:'#ece6f6',cadeau:'Lampe',cadeauTxt:'ma lampe',fleur:'Fleur violette',fleurTxt:'les fleurs violettes',
+   lignes:["Bonsoir… ah, c'est le jour ? Bonjour, alors.","Les étoiles me racontent des histoires. Il faut juste écouter.","Je collectionne les plumes de mouette. J'en ai quarante-deux."],
+   nuit:["Ah, enfin la nuit. C'est là que tout devient intéressant."]}
 ];
+// habitants présents sur l'île (les autres ont un terrain libre)
+const RESIDENTS_DEPART=['moka','brioche','gaston'];
+const MAX_HABITANTS=9;
 const DEMANDES = [['Pomme',3],['Noix de coco',2],['Coquillage',4],['Étoile de mer',1],['Sardine',2],['Carpe',1],['Papillon blanc',1],['Coccinelle',1],['Conque',1],['Bar',1]];
-const TENTE = [22,20], BOUTIQUE = [20,13];
+const TENTE = [34,28], BOUTIQUE = [32,21];
 // Vêtements : rangés dans la garde-robe (pas dans le sac), on se change devant l'armoire de sa tente.
 const VETEMENTS = {
   'Pull corail':{type:'haut',col:'#ff7a59',prix:0}, 'Pull bleu ciel':{type:'haut',col:'#6fb7ff',prix:350}, 'Pull menthe':{type:'haut',col:'#5fcf9a',prix:350},
@@ -66,7 +96,13 @@ const VETEMENTS = {
   'Barrette cœur':{type:'chapeau',prix:1500,ami:'brioche',art:'une barrette cœur'}, 'Petit chapeau penché':{type:'chapeau',prix:1500,ami:'moka',art:'un petit chapeau penché'}, 'Bonnet grenouille':{type:'chapeau',prix:1500,ami:'gaston',art:'un bonnet grenouille'}
 };
 const TYPES_VET = [['haut','Pulls'],['bas','Pantalons'],['chapeau','Chapeaux']];
-const ATELIER = [16,24], LAINE = {esp:'mouton',corps:'#fdf6ec',visage:'#f3d9c0'};
+// Coiffures et couleurs de cheveux : vendues par Frisette, la coiffeuse de passage (les gratuites sont là dès le départ)
+const COIFFURES = {'Longs':0, 'Courts':0, 'Carré':700, 'Queue de cheval':700, 'Couettes':800, 'Chignon':800, 'Boucles':900, 'Hérissés':700};
+const COULEURS_CHEVEUX = {'Brun':['#5b3a24',0], 'Châtain clair':['#8a5a36',500], 'Blond':['#e2b84f',600], 'Roux':['#c9562f',600], 'Noir':['#2a2230',500],
+  'Rose':['#ff8fb1',800], 'Bleu':['#5b8fe0',800], 'Lavande':['#a78bfa',800], 'Menthe':['#5fcf9a',800], 'Blanc':['#ece9e2',700]};
+const coiffureDe=tn=>tn.coiffure||(tn.genre==='m'?'Courts':'Longs');
+const couleurDe=tn=>(COULEURS_CHEVEUX[tn.cheveux]||COULEURS_CHEVEUX.Brun)[0];
+const ATELIER = [28,32], LAINE = {esp:'mouton',corps:'#fdf6ec',visage:'#f3d9c0'};
 
 // ---------- Aléatoire déterministe ----------
 const rng = s => () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
