@@ -140,3 +140,12 @@ kbd{background:#f3e1aa;color:#3b2a1a;border-radius:6px;padding:0 6px;font:inheri
 /* salon de Frisette */
 .fen .papiers.coupes{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .fen .papiers.coupes canvas{aspect-ratio:48/56;width:60%;margin:0 auto;border:0;background:#fff8e6}
+
+/* courrier */
+.fen .courrier .lettres{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.fen .lettre-ligne{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#f3e1aa;color:#3b2a1a;border-radius:12px;padding:8px 12px}
+.fen .lettre-ligne.nonlu{background:#fff;border:2px solid var(--corail)}
+.fen .lettre-ligne small{opacity:.7}
+.fen .courrier label{display:block;margin:6px 0;font-weight:700}
+.fen .courrier select,.fen .courrier textarea{font:inherit;width:100%;box-sizing:border-box;border:2px solid #e9c26e;border-radius:10px;padding:6px 8px;background:#fffdf6;color:#3b2a1a}
+.fen .courrier textarea{margin:6px 0;resize:vertical}

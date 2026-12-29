@@ -40,7 +40,8 @@ const ITEMS = {
   'Poisson fossile':{v:800,c:'fossile',col:'#a89a80',p:4}, 'Ambre':{v:1100,c:'fossile',col:'#f0a032',p:3}, 'Empreinte de dinosaure':{v:900,c:'fossile',col:'#b9a07a',p:3},
   'Griffe de raptor':{v:1300,c:'fossile',col:'#e6dcc4',p:2}, 'Plume d\'archéoptéryx':{v:1600,c:'fossile',col:'#b8ab92',p:1.5}, 'Défense de mammouth':{v:1800,c:'fossile',col:'#efe6d0',p:1.5},
   'Vertèbre de diplodocus':{v:2200,c:'fossile',col:'#e0d4b8',p:1,rare:1},
-  'Ballon':{v:200,c:'deco',col:'#ff7a59'},   // souvenir d'une fête d'anniversaire
+  'Ballon':{v:200,c:'deco',col:'#ff7a59'},
+  'Papier à lettres':{v:20,c:'lettre',col:'#fff3c4',prix:80},   // pour écrire aux habitants (boîte aux lettres près de la tente)   // souvenir d'une fête d'anniversaire
   // Fleurs cueillies dans le jardin : on les pose en vase (dehors ou dans la tente) ou on les offre aux habitants
   'Fleur rouge':{v:60,c:'deco',col:'#ff5a6b',fleur:1}, 'Fleur jaune':{v:60,c:'deco',col:'#ffd34d',fleur:1}, 'Fleur blanche':{v:60,c:'deco',col:'#ffffff',fleur:1},
   'Fleur rose':{v:60,c:'deco',col:'#ff8fb1',fleur:1}, 'Fleur violette':{v:60,c:'deco',col:'#b9a3ff',fleur:1}, 'Nénuphar en pot':{v:500,c:'deco',col:'#6fbf4f'},

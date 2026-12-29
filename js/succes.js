@@ -33,6 +33,8 @@ const SUCCES=[
   {id:'musee',   nom:'Musée complet',         desc:'Remplir toutes les vitrines du musée',  val:()=>ENCY.filter(n=>S.musee[n]).length, but:ENCY.length, rec:5000}
 ];
 SUCCES.push(
+  {id:'lettre1', nom:'Cher voisin', desc:'Envoyer une lettre à un habitant', st:'lettres', but:1, rec:100},
+  {id:'lettre10', nom:'Plume d\'or', desc:'Envoyer 10 lettres', st:'lettres', but:10, rec:600},
   {id:'coiffure', nom:'Nouvelle tête', desc:'S\'offrir une coupe ou une couleur chez Frisette', st:'coiffures', but:1, rec:200},
   {id:'fossile1', nom:'Archéologue en herbe', desc:'Déterrer un fossile', st:'fossiles', but:1, rec:200},
   {id:'fossile10',nom:'Paléontologue', desc:'Déterrer 10 fossiles', st:'fossiles', but:10, rec:800},

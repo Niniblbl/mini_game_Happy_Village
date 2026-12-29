@@ -10,6 +10,7 @@ function nouvelleJournee(){
   const j=aujourdhui(); if(S.jour===j) return;
   S.jour=j;
   departsEtArrivees();
+  distribuerCourrier();
   residents().forEach(h=>{ const q=S.quetes[h.id]; if(!q||q.fait){ const [n,k]=DEMANDES[Math.floor(alea()*DEMANDES.length)]; S.quetes[h.id]={n,k,fait:false}; } });
   majQuetes(); sauver();
 }
@@ -26,6 +27,7 @@ function departsEtArrivees(){
   if(partant && S.residents.length>2){
     S.residents=S.residents.filter(x=>x!==partant.id); S.amitie[partant.id]=0; delete S.quetes[partant.id]; delete S.annonces[partant.id]; delete S.cadeaux[partant.id];
     S.depart={id:partant.id, jour:j};
+    recevoir(partant.id,`Une lettre d'adieu de ${partant.nom}`,`Tu ne venais plus me voir, alors je suis parti${fem(partant)?'e':''} chercher une autre île.\n\nJe garderai un joli souvenir de nos journées ensemble. Prends soin des autres pour moi.`,null);
     setTimeout(()=>ouvrirDialogue('Une lettre',[`${partant.nom} a quitté l'île…`, `« Tu ne venais plus me voir, alors je suis parti${fem(partant)?'e':''} chercher une autre île. Prends soin des autres pour moi. — ${partant.nom} »`]),900);
   }
   // un nouvel habitant emménage (annoncé la veille, quand on est devenu meilleur ami avec quelqu'un)

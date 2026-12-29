@@ -101,6 +101,7 @@ function rendu(t){
   const nuit=obscurite();
   batiments.forEach(b=>liste.push({y:(b.y+b.h)*T,f:()=>dBatiment(b,nuit)}));
   S.deco.filter(d=>!traversable(d)).forEach(d=>liste.push({y:(d.y+dims(d)[1])*T-4,f:()=>dDeco(d)}));
+  boitesVisibles().forEach(b=>liste.push({y:b.y,f:b.f}));
   fouillesDuJour().forEach(k=>liste.push({y:Math.floor(k/W)*T,f:()=>dFouille(k)}));
   if(frisetteLa()) liste.push({y:POS_FRISETTE[1],f:dFrisette});
   if(gribouilleLa()) liste.push({y:POS_GRIBOUILLE[1],f:dGribouille});

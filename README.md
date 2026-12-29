@@ -16,6 +16,7 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Arrivées et départs** : à 5 cœurs avec un habitant, un de ses amis emménage le lendemain, jusqu'à 9 habitants (Cannelle la renarde, Pistache le cochon, Glaçon le pingouin, Praline la souris, Biscotte l'ourse, Minuit le chat), chacun avec sa maison et son intérieur. Un habitant qu'on ne vient plus voir devient pensif au bout de 6 jours et quitte l'île au bout de 10.
 - **Outils** vendus chez Pépin : canne à pêche, filet et pelle. Ils s'usent (40, 40 et 30 utilisations) et se cassent ; leurs versions dorées (200 utilisations, avec un petit bonus) se débloquent après 50 poissons, 50 insectes et 15 fossiles.
 - **Fossiles** : chaque jour, 5 fissures apparaissent dans l'herbe ; avec une pelle, on y déterre l'un des 16 fossiles (de l'ammonite à la vertèbre de diplodocus), à exposer dans l'aile Fossiles du musée.
+- **Courrier** : une boîte aux lettres à côté de la tente et de chaque maison. Avec du papier à lettres (chez Pépin), on écrit aux habitants, avec un cadeau si on veut ; ils répondent le lendemain (une lettre par jour et par habitant fait grandir l'amitié). Les habitants envoient aussi une invitation pour leur anniversaire et une lettre d'adieu s'ils quittent l'île.
 - **Place du marché** pavée, avec sa fontaine : les marchands de passage s'y installent, un seul par jour (Gribouille, Frisette, ou personne).
 - **Frisette la caniche**, coiffeuse de passage : 8 coupes et 10 couleurs de cheveux, à retrouver ensuite dans l'armoire.
 - **Boutique de Pépin** : vendre ses trouvailles, acheter des graines, une lanterne, un banc ou des meubles (lit, chaise, table, armoire, étagère, fauteuil, lampe, tapis), puis les planter ou les poser.
@@ -24,7 +25,7 @@ Inspiré de l'ambiance des jeux de simulation de vie ; les personnages, les noms
 - **Encyclopédie** de 52 pièces : 16 poissons, 16 insectes, 4 trésors de la mer et 16 fossiles. Une fois découverte, chaque créature indique quand la trouver (saison, météo, heures).
 - **Saisons** d'après la vraie date : fleurs de pommier au printemps, feuilles mortes en automne, neige, arbres et toits enneigés et bonhomme de neige en hiver. Certaines créatures ne sortent qu'en une saison (abeille, papillon citron, cigale, papillon morpho, mante religieuse, saumon, cabillaud).
 - **Météo** qui change toutes les 6 h de l'horloge : soleil, nuages, pluie, neige et arc-en-ciel après la pluie. Sous la pluie, les papillons se cachent mais l'escargot et l'esturgeon sortent ; sous la neige, la puce des neiges.
-- **Carnet de succès** : 34 objectifs (pêche, insectes, fossiles, amitié, musée, déco, fêtes, bouteilles…) qui rapportent des écus.
+- **Carnet de succès** : 36 objectifs (pêche, insectes, fossiles, amitié, musée, déco, fêtes, bouteilles…) qui rapportent des écus.
 - **Sac et coffre** : le sac contient 15 sortes d'objets ; quand il est plein, un message prévient et rien ne disparaît (l'objet reste par terre, l'insecte s'envole, le poisson est relâché). Le coffre, vendu chez Pépin, se pose dans la tente ou dehors et stocke 40 sortes d'objets, partagées entre tous les coffres.
 - **Gribouille le raton laveur** passe certains jours sur la place avec sa charrette : il vend 5 papiers peints tirés au hasard parmi 14. On les pose dans sa tente (l'ancien revient dans le sac).
 - **Bouteille à la mer** : chaque jour, une bouteille s'échoue sur une plage différente, avec un petit message ou un poème signé « Anonyme ».
@@ -85,6 +86,7 @@ js/
   visiteurs.js  Gribouille et ses papiers peints, Frisette la coiffeuse, bouteille à la mer
   vie.js        discussions entre habitants, anniversaires, invitations
   outils.js     outils qui s'usent, versions dorées, fossiles
+  courrier.js   boîtes aux lettres, lettres envoyées et reçues
   actions.js    actions du joueur (agir, pêcher, cueillir, s'asseoir, ranger)
   boucle.js     mise à jour et rendu de chaque image
   interface.js  panneaux (sac, demandes, encyclopédie), HUD et horloge

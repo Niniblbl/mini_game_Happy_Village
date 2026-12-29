@@ -9,6 +9,7 @@ function agir(){
   if(scene!=='ile'){ agirInterieur(); return; }
   const [fx,fy]=devant();
   if(agirVisiteurs(fx,fy)) return;
+  if(agirBoite(fx,fy)) return;
   if(agirFouille(fx,fy)) return;
   const h=habs.find(h=>!absent(h) && (Math.hypot(h.x-fx,h.y-fy)<26 || Math.hypot(h.x-J.x,h.y-J.y)<30));
   if(h){ h.dir=[2,3,0,1][J.dir]; parler(h); return; }
@@ -184,6 +185,7 @@ function texteAide(){
   if(fenOuverte()||dialogue||peche||introOuverte()) return '';
   if(J.pose) return 'E : se lever';
   if(armoireDevant()>=0) return 'E : se changer';
+  if(scene==='ile'){ const [fx,fy]=devant(), b=boitesVisibles().find(b=>Math.hypot(b.x-fx,b.y-10-fy)<22); if(b) return b.h?'E : écrire à '+b.h.nom:'E : ouvrir ta boîte aux lettres'; }
   if(coffreDevant()>=0) return 'E : ouvrir le coffre'+(tactile?' · appui long : ranger':' · R : ranger');
   const s=siegeDevant(); if(!s) return '';
   return (s.kind==='lit'?'E : s\'allonger':'E : s\'asseoir')+(s.rangeable?(tactile?' · appui long : ranger':' · R : ranger'):'');

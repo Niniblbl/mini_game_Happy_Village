@@ -6,6 +6,8 @@ let derniereSauv=0; function sauverDiscret(){ if(performance.now()-derniereSauv>
 // ---------- Commandes ----------
 const CLES={ArrowLeft:'g',KeyA:'g',KeyQ:'g',ArrowRight:'d',KeyD:'d',ArrowUp:'h',KeyW:'h',KeyZ:'h',ArrowDown:'b',KeyS:'b'};
 addEventListener('keydown',e=>{
+  // on écrit dans un champ (lettre) : les touches du jeu ne doivent pas interférer, sauf Échap pour fermer
+  if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName) && e.code!=='Escape') return;
   if(e.target.tagName==='BUTTON' && (e.code==='Space'||e.code==='Enter')) return;
   if(CLES[e.code]){ touches[CLES[e.code]]=true; e.preventDefault(); }
   if(e.key==='Shift') touches.vite=true;

@@ -84,6 +84,7 @@ function icone(c,n,x,y,s){
   else if(n==='Lanterne'){ c.fillStyle='#5b4a3a'; c.fillRect(14,3,4,4); c.fillStyle=col; c.fillRect(9,8,14,16); c.strokeRect(9,8,14,16); c.fillStyle='#5b4a3a'; c.fillRect(7,24,18,4); }
   else if(n==='Banc'){ c.fillStyle=col; c.fillRect(3,12,26,6); c.fillRect(3,20,26,4); c.fillStyle='#5b3a22'; c.fillRect(5,24,3,6); c.fillRect(24,24,3,6); }
   else if(n==='Théière'){ rond(15,19,9,col); c.fillStyle=col; c.fillRect(23,14,7,3); c.fillRect(12,8,6,3); c.strokeStyle='#5c8f81'; c.beginPath(); c.arc(5,19,4,1.6,4.7); c.stroke(); }
+  else if(it.c==='lettre'){ c.fillStyle='#fffaf0'; c.beginPath(); c.roundRect(4,9,24,17,2); c.fill(); c.stroke(); c.beginPath(); c.moveTo(4,10); c.lineTo(16,19); c.lineTo(28,10); c.stroke(); c.fillStyle='#ff7a59'; coeur(c,16,21,3.2); c.fill(); }
   else if(it.c==='outil'){ const b=it.base||n, or=it.dore, m=or?'#e9b52a':'#8a8f99', bois=or?'#d9a51f':'#8a5a3c';
     if(b==='Canne à pêche'){ c.strokeStyle=bois; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(6,28); c.lineTo(26,5); c.stroke(); c.strokeStyle='#ffffffcc'; c.lineWidth=1; c.beginPath(); c.moveTo(26,5); c.lineTo(27,22); c.stroke(); c.fillStyle='#ff5a4b'; c.beginPath(); c.arc(27,24,3,0,7); c.fill(); c.fillStyle=m; c.beginPath(); c.arc(10,23,3.5,0,7); c.fill(); }
     if(b==='Filet'){ c.strokeStyle=bois; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(5,29); c.lineTo(15,17); c.stroke(); c.fillStyle=or?'#fff3c4':'#f3f0e6'; c.strokeStyle=m; c.lineWidth=2; c.beginPath(); c.arc(21,11,8,0,7); c.fill(); c.stroke();
